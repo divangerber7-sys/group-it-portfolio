@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AFT Group — IT Portfolio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#0f0f0f;--ink2:#3a3a3a;--ink3:#787878;
+  --paper:#f7f5f0;--paper2:#edeae3;--paper3:#e2dfd7;
+  --accent:#b5391c;--accent2:#e8512e;--al:#fae8e3;
+  --blue:#1a4a8a;--bl:#e6eef8;
+  --green:#1a6640;--gl:#e3f2ea;
+  --amber:#8a4f00;--aml:#fef3e2;
+  --red:#8a1a1a;--rl:#fce8e8;
+  --border:#d4d0c8;--r:4px;--rl2:8px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;min-height:100vh}
+/* TOP BAR */
+.topbar{background:var(--ink);color:#fff;padding:0 1.5rem;display:flex;align-items:center;gap:1rem;height:48px;position:sticky;top:0;z-index:100;flex-shrink:0}
+.logo{font-size:15px;font-weight:700;letter-spacing:-.02em;color:#fff;white-space:nowrap}
+.logo span{color:var(--accent2)}
+.sep{width:1px;height:20px;background:rgba(255,255,255,.15)}
+.role{font-size:10px;color:rgba(255,255,255,.45);letter-spacing:.05em;text-transform:uppercase}
+.spacer{flex:1}
+.dt{font-size:10px;color:rgba(255,255,255,.3);font-variant-numeric:tabular-nums}
+/* LAYOUT */
+.layout{display:flex;flex:1;overflow:hidden}
+/* SIDEBAR */
+.sidebar{width:210px;min-width:210px;background:var(--paper2);border-right:1px solid var(--border);padding:1rem 0;overflow-y:auto;height:calc(100vh - 48px);position:sticky;top:48px}
+.sg{padding:0 1rem .3rem;font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-top:.75rem}
+.sg:first-child{margin-top:0}
+.ni{display:flex;align-items:center;gap:7px;padding:6px 1rem;cursor:pointer;font-size:12px;color:var(--ink2);border-left:2px solid transparent;transition:all .12s;user-select:none}
+.ni:hover{background:var(--paper3);color:var(--ink)}
+.ni.active{background:var(--al);color:var(--accent);border-left-color:var(--accent);font-weight:500}
+.ni svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;opacity:.7}
+.ni.active svg{opacity:1}
+/* MAIN */
+.main{flex:1;overflow-y:auto;padding:1.75rem 2rem;max-width:1080px}
+/* SECTIONS */
+.sec{display:none}.sec.active{display:block}
+/* PAGE HEADER */
+.eyebrow{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:.3rem;font-variant-numeric:tabular-nums}
+h1{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-bottom:.5rem}
+.subtitle{color:var(--ink3);font-size:12.5px;line-height:1.6;max-width:640px;margin-bottom:1.5rem}
+/* CARDS */
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--rl2);padding:1.1rem;margin-bottom:1rem}
+.card-t{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin-bottom:.85rem;display:flex;align-items:center;gap:5px}
+.card-t svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem}
+.g6{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.75rem}
+/* METRIC CARDS */
+.mc{background:#fff;border:1px solid var(--border);border-radius:var(--rl2);padding:.85rem}
+.mc-l{font-size:10px;color:var(--ink3);letter-spacing:.03em;margin-bottom:3px}
+.mc-v{font-size:24px;font-weight:700;color:var(--ink);line-height:1}
+.mc-s{font-size:10px;color:var(--ink3);margin-top:3px}
+.mc.danger .mc-v{color:var(--accent)}
+.mc.warn .mc-v{color:var(--amber)}
+.mc.good .mc-v{color:var(--green)}
+/* BADGES */
+.b{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:500;white-space:nowrap}
+.br{background:var(--rl);color:var(--red)}
+.ba{background:var(--aml);color:var(--amber)}
+.bg{background:var(--gl);color:var(--green)}
+.bb{background:var(--bl);color:var(--blue)}
+.bk{background:var(--paper2);color:var(--ink3)}
+/* TABLES */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:7px 9px;background:var(--paper2);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);border-bottom:1px solid var(--border);font-weight:500}
+td{padding:8px 9px;border-bottom:1px solid var(--paper3);vertical-align:top;line-height:1.4}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--paper)}
+/* PROGRESS */
+.pb{height:5px;background:var(--paper2);border-radius:3px;overflow:hidden;margin-top:3px}
+.pf{height:100%;border-radius:3px}
+.pr{background:#c0392b}.pg{background:#27ae60}.pa{background:#e67e22}.pbl{background:#2980b9}
+.pl{display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px}
+/* MISC */
+.chart-wrap{position:relative;height:200px;margin-bottom:.5rem}
+.chart-wrap-lg{position:relative;height:260px;margin-bottom:.5rem}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:10px;color:var(--ink3);margin-top:.4rem}
+.ls{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:3px;vertical-align:middle}
+code{font-size:11px;background:var(--paper2);padding:1px 5px;border-radius:3px;font-family:ui-monospace,monospace}
+.tl{position:relative;padding-left:18px}
+.tl::before{content:'';position:absolute;left:5px;top:0;bottom:0;width:1px;background:var(--border)}
+.tli{position:relative;margin-bottom:.75rem}
+.tli::before{content:'';position:absolute;left:-15px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--accent);border:2px solid #fff}
+.tli h4{font-size:12px;font-weight:500}
+.tli p{font-size:11px;color:var(--ink3);margin-top:1px}
+.sb{border-left:3px solid var(--accent);padding-left:.85rem;margin-bottom:.85rem}
+.sb h4{font-size:12.5px;font-weight:500;margin-bottom:.2rem}
+.sb p{font-size:11.5px;color:var(--ink3);line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:.4rem}
+.chip{background:var(--paper2);border:1px solid var(--border);border-radius:20px;padding:2px 9px;font-size:10px;color:var(--ink2)}
+.jml{display:flex;gap:0}
+.jml-s{flex:1;padding:.85rem;background:var(--paper);border:1px solid var(--border);border-right:none;font-size:11.5px}
+.jml-s:first-child{border-radius:var(--rl2) 0 0 var(--rl2)}
+.jml-s:last-child{border-right:1px solid var(--border);border-radius:0 var(--rl2) var(--rl2) 0}
+.jml-s h4{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem}
+.jml-s li{color:var(--ink2);padding:2px 0;border-bottom:1px solid var(--paper3);list-style:none;display:flex;gap:5px}
+.jml-s li::before{content:'→';color:var(--ink3);font-size:9px;margin-top:2px;flex-shrink:0}
+.jml-s li:last-child{border:none}
+.vt{border-left:4px solid;padding:.7rem .9rem;margin-bottom:.6rem;border-radius:0 var(--rl2) var(--rl2) 0;background:#fff;border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.vt1{border-left-color:var(--accent)}.vt2{border-left-color:var(--amber)}.vt3{border-left-color:var(--ink3)}
+.vtl{font-size:9px;letter-spacing:.07em;text-transform:uppercase;font-weight:500;margin-bottom:3px}
+.vt1 .vtl{color:var(--accent)}.vt2 .vtl{color:var(--amber)}.vt3 .vtl{color:var(--ink3)}
+.arb-p{background:#fff;border:1px solid var(--border);border-radius:var(--rl2);padding:.85rem;margin-bottom:.6rem}
+.arb-n{font-size:9px;color:var(--ink3);margin-bottom:3px;font-variant-numeric:tabular-nums}
+.arb-p h4{font-size:12px;font-weight:500;margin-bottom:.3rem}
+.inf{padding:.65rem .85rem;border-radius:var(--r);border-left:3px solid;margin-top:.75rem;font-size:11.5px;line-height:1.5}
+.inf-r{background:var(--rl);border-left-color:var(--accent);color:var(--red)}
+.inf-a{background:var(--aml);border-left-color:var(--amber);color:var(--amber)}
+.inf-g{background:var(--gl);border-left-color:var(--green);color:var(--green)}
+.inf-b{background:var(--bl);border-left-color:var(--blue);color:var(--blue)}
+.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dark .card-t{color:rgba(255,255,255,.4)}
+.ra{font-size:16px}
+/* RISK HEATMAP */
+.hm{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,40px);gap:2px}
+.hm-c{border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;font-variant-numeric:tabular-nums}
+.hm-l{background:#d4edda;color:#1a6640}
+.hm-m{background:#fff3cd;color:#7a5200}
+.hm-h{background:#f8d7da;color:#721c24}
+.hm-c2{background:#c0392b;color:#fff}
+.hm-dot{width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700}
+/* CALENDAR TABLE */
+.cal td{text-align:center;font-size:10px;padding:5px 3px}
+.cal th{text-align:center;font-size:9px;padding:5px 3px}
+.c-r{background:var(--rl)}.c-a{background:var(--aml)}.c-b{background:var(--bl)}.c-g{background:var(--gl)}.c-k{background:var(--paper2)}
+/* POLICY STACK */
+.ps-item{padding:.65rem .85rem;font-size:12px;border:1px solid var(--border);border-top:none}
+.ps-item:first-child{border-top:1px solid var(--border);border-radius:var(--rl2) var(--rl2) 0 0}
+.ps-item:last-child{border-radius:0 0 var(--rl2) var(--rl2)}
+/* ATTN CARDS */
+.attn{padding:.85rem;border-radius:var(--rl2);border:1px solid var(--border)}
+.attn-r{background:var(--rl);border-color:#f5c6cb}
+.attn-a{background:var(--aml);border-color:#ffd8a8}
+.attn-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px}
+.attn-eye{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.attn-r .attn-eye{color:var(--accent)}
+.attn-a .attn-eye{color:var(--amber)}
+.attn h4{font-size:12.5px;font-weight:500;margin-bottom:3px}
+.attn p{font-size:11px;line-height:1.5;color:var(--ink2)}
+/* VALUE CARDS */
+.vc{padding:.85rem;border-radius:var(--rl2);border:1px solid}
+.vc-g{background:var(--gl);border-color:#b3dfc8}
+.vc-b{background:var(--bl);border-color:#b8d4f5}
+.vc-eye{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.vc-g .vc-eye{color:var(--green)}
+.vc-b .vc-eye{color:var(--blue)}
+.vc-val{font-size:20px;font-weight:700;margin-bottom:3px}
+.vc-g .vc-val{color:var(--green)}
+.vc-b .vc-val{color:var(--blue)}
+.vc p{font-size:11px;color:var(--ink2);line-height:1.5}
+/* BOARD PACK */
+.be{padding:.85rem;border-radius:var(--rl2);border:1px solid var(--border);border-left:4px solid}
+.be-r{border-left-color:var(--accent)}
+.be-a{border-left-color:var(--amber)}
+.ba-card{padding:.75rem;background:rgba(255,255,255,.06);border-radius:var(--rl2)}
+/* LINES MODEL */
+.line3{padding:.75rem;background:var(--paper);border:1px solid var(--border);border-radius:var(--rl2);margin-bottom:7px;border-left:3px solid}
+.l3g{border-left-color:var(--green)}
+.l3b{border-left-color:var(--blue)}
+.l3r{border-left-color:var(--accent)}
+.line3 h4{font-size:11px;font-weight:500;margin-bottom:3px}
+.line3 p{font-size:11.5px;color:var(--ink2);line-height:1.5}
+/* OPCO SQUARES */
+.opco-g{background:var(--gl);border:1px solid #b3dfc8}
+.opco-a{background:var(--aml);border:1px solid #ffd8a8}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">AFT <span>Group</span></div>
+  <div class="sep"></div>
+  <div class="role">Group IT Risk &amp; Technical Portfolio</div>
+  <div class="spacer"></div>
+  <div class="dt">FY2025 · Group IT Risk &amp; Technical Lead</div>
+</div>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sg">Leadership</div>
+  <div class="ni active" onclick="show('s0',this)"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>Executive Strategic Brief</div>
+  <div class="ni" onclick="show('s15',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><circle cx="5" cy="19" r="3"/><path d="M12 8v4m0 0-5 4m5-4 5 4"/></svg>Governance Architecture</div>
+  <div class="ni" onclick="show('s16',this)"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Decision Intelligence</div>
+  <div class="sg">Command</div>
+  <div class="ni" onclick="show('s1',this)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Executive Dashboard</div>
+  <div class="ni" onclick="show('s2',this)"><svg viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Group Risk Register</div>
+  <div class="sg">Governance</div>
+  <div class="ni" onclick="show('s3',this)"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>Technical Standards</div>
+  <div class="ni" onclick="show('s4',this)"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Maturity Assessment</div>
+  <div class="ni" onclick="show('s5',this)"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>IAM Framework</div>
+  <div class="ni" onclick="show('s11',this)"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><rect x="1" y="18" width="6" height="4" rx="1"/><rect x="9" y="18" width="6" height="4" rx="1"/><rect x="17" y="18" width="6" height="4" rx="1"/><path d="M12 6v5M4 18v-3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/></svg>IT Operating Model</div>
+  <div class="sg">Resilience</div>
+  <div class="ni" onclick="show('s6',this)"><svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>DR &amp; Resilience</div>
+  <div class="ni" onclick="show('s7',this)"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Audit &amp; Findings</div>
+  <div class="ni" onclick="show('s12',this)"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Cyber Incident Mgmt</div>
+  <div class="sg">Optimisation</div>
+  <div class="ni" onclick="show('s8',this)"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Vendor Governance</div>
+  <div class="ni" onclick="show('s9',this)"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Cloud Optimisation</div>
+  <div class="ni" onclick="show('s13',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Financial Governance</div>
+  <div class="sg">Board</div>
+  <div class="ni" onclick="show('s10',this)"><svg viewBox="0 0 24 24"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>ARB Charter</div>
+  <div class="ni" onclick="show('s14',this)"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Board Risk Pack</div>
+</nav>
+<main class="main">
+<!-- S0: EXECUTIVE STRATEGIC BRIEF -->
+<section id="s0" class="sec active">
+<div class="eyebrow">00 · Executive Strategic Brief</div>
+<h1>Enterprise Transformation — Strategic Narrative</h1>
+<p class="subtitle">Strategic context, business alignment, and transformation rationale for the Group CIO, CFO, and Board Risk Committee. This is the governing narrative behind every section in this portfolio.</p>
+
+<div class="card" style="border-left:4px solid var(--accent);border-radius:0 var(--rl2) var(--rl2) 0">
+<div class="card-t"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>CURRENT-STATE DIAGNOSIS</div>
+<p style="font-size:13px;color:var(--ink2);line-height:1.8;margin-bottom:1rem">AFT Group has grown rapidly across six African markets through a decentralised model that prioritised speed over standardisation. Each operating company built its own IT capability in relative isolation, producing a fragmented technology estate with inconsistent security controls, untested disaster recovery, and no unified group risk view.</p>
+<p style="font-size:13px;color:var(--ink2);line-height:1.8">This is not a failure of execution — it is the natural consequence of fast regional growth. The challenge now is to transition from <em>a collection of local IT teams</em> into <em>a unified, risk-aware, business-aligned technology function</em> without disrupting the 25,000 daily field users and 180 FMCG clients who depend on the platform.</p>
+<div class="g3" style="margin-top:1rem">
+<div style="padding:.75rem;background:var(--rl);border-radius:var(--rl2);border:1px solid #f5c6cb"><div style="font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);margin-bottom:3px">Security Posture</div><div style="font-size:22px;font-weight:700;color:var(--accent)">2.0/5</div><div style="font-size:10px;color:var(--red)">Reactive · Fragmented</div></div>
+<div style="padding:.75rem;background:var(--aml);border-radius:var(--rl2);border:1px solid #ffd8a8"><div style="font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--amber);margin-bottom:3px">GRC Maturity</div><div style="font-size:22px;font-weight:700;color:var(--amber)">2.0/5</div><div style="font-size:10px;color:var(--amber)">Developing · Reactive</div></div>
+<div style="padding:.75rem;background:var(--rl);border-radius:var(--rl2);border:1px solid #f5c6cb"><div style="font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);margin-bottom:3px">DR Readiness</div><div style="font-size:22px;font-weight:700;color:var(--accent)">40%</div><div style="font-size:10px;color:var(--red)">Test success rate</div></div>
+</div></div>
+
+<div class="card">
+<div class="card-t">BUSINESS RISK EXPOSURE — FOUR QUADRANTS</div>
+<div class="g2">
+<div style="padding:.85rem;border:1px solid var(--border);border-radius:var(--rl2)"><div style="font-size:10px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Cyber &amp; Data Risk</div><p style="font-size:11.5px;color:var(--ink2);line-height:1.6">No group SIEM — breaches in 3 of 4 OpCos would go undetected for days. 320+ unresolved vulnerabilities. 42% MFA gap. A single major breach could cost the group upward of R85M in direct costs, regulatory fines, and client attrition.</p></div>
+<div style="padding:.85rem;border:1px solid var(--border);border-radius:var(--rl2)"><div style="font-size:10px;font-weight:600;color:var(--amber);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Operational Resilience Risk</div><p style="font-size:11.5px;color:var(--ink2);line-height:1.6">DR plans in Nigeria and Kenya untested for 18+ months. The platform serves 25,000 daily field users. An unplanned outage without a validated DR plan could cost R12–R30M in lost revenue and client penalties.</p></div>
+<div style="padding:.85rem;border:1px solid var(--border);border-radius:var(--rl2)"><div style="font-size:10px;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Financial Governance Risk</div><p style="font-size:11.5px;color:var(--ink2);line-height:1.6">~R1.04M in annual technology spend is unoptimised. Cloud resources untagged and unaccountable. Licensing duplications across all OpCos. Without a Financial Governance model, the R14M IT budget is effectively unmanaged below headline level.</p></div>
+<div style="padding:.85rem;border:1px solid var(--border);border-radius:var(--rl2)"><div style="font-size:10px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Regulatory &amp; Audit Risk</div><p style="font-size:11.5px;color:var(--ink2);line-height:1.6">3 high audit findings open. 4 are repeat findings across two consecutive years. Operating across POPIA, NDPR, Kenya DPA, Ghana DPA, Botswana DPA creates multi-jurisdictional exposure. Repeat findings signal an absent remediation culture.</p></div>
+</div></div>
+
+<div class="card">
+<div class="card-t">STRATEGIC OBJECTIVES &amp; BUSINESS OUTCOMES</div>
+<table>
+<thead><tr><th>Strategic Objective</th><th>Business Outcome</th><th>KPI</th><th>Target</th><th>Timeline</th></tr></thead>
+<tbody>
+<tr><td><strong>Standardise IAM group-wide</strong></td><td>Reduce credential compromise risk across all OpCos</td><td>MFA coverage rate</td><td>100%</td><td>Q2 FY2025</td></tr>
+<tr><td><strong>Deploy group SIEM</strong></td><td>Unified security visibility — detect threats across all regions</td><td>SIEM coverage</td><td>4/4 OpCos</td><td>Q3 FY2025</td></tr>
+<tr><td><strong>Modernise DR programme</strong></td><td>Protect R120M revenue and FMCG client contracts</td><td>DR test success rate</td><td>90%+</td><td>Q4 FY2025</td></tr>
+<tr><td><strong>Vendor consolidation</strong></td><td>Reduce sprawl and OpEx — fewer relationships, better terms</td><td>Tier 3 vendor count</td><td>&lt;15 (from 30+)</td><td>FY2026</td></tr>
+<tr><td><strong>Cloud financial governance</strong></td><td>Make every rand visible, accountable, and optimised</td><td>Untagged Azure resources</td><td>0%</td><td>Q3 FY2025</td></tr>
+<tr><td><strong>ARB enforcement</strong></td><td>Reduce architectural sprawl — no unapproved decisions</td><td>ARB compliance rate</td><td>100%</td><td>Q2 FY2025</td></tr>
+<tr><td><strong>IT cost optimisation</strong></td><td>Return R1.04M annually to the business</td><td>Annualised savings realised</td><td>R1.04M/yr</td><td>FY2026</td></tr>
+</tbody></table></div>
+
+<div class="card dark">
+<div style="font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:.65rem">Transformation Statement</div>
+<p style="font-size:17px;font-weight:300;line-height:1.75;color:#fff;font-style:italic">"AFT Group is transitioning from a decentralised, fast-growing technology environment into a standardised, secure, and risk-aware digital platform — one that protects R120M in annual revenue, enables 25,000 daily field users, and positions the group for its next phase of African growth."</p>
+<div style="margin-top:.75rem;font-size:10px;color:rgba(255,255,255,.3)">Group IT Risk &amp; Technical Lead · AFT Group Holdings · FY2025</div>
+</div>
+</section>
+<!-- S1: EXECUTIVE DASHBOARD -->
+<section id="s1" class="sec">
+<div class="eyebrow">01 · Executive Dashboard</div>
+<h1>CIO View — Group IT Status</h1>
+<p class="subtitle">Consolidated risk posture, compliance scores, and cost optimisation tracking across all AFT Group operating companies. Reporting period: Q2 FY2025.</p>
+<div class="g6" style="margin-bottom:1rem">
+<div class="mc danger"><div class="mc-l">Critical Vulnerabilities</div><div class="mc-v">320</div><div class="mc-s">↑18 from last quarter</div></div>
+<div class="mc warn"><div class="mc-l">MFA Coverage</div><div class="mc-v">58%</div><div class="mc-s">Target: 100%</div></div>
+<div class="mc warn"><div class="mc-l">Backup Success Rate</div><div class="mc-v">87%</div><div class="mc-s">Target: 99.5%</div></div>
+<div class="mc danger"><div class="mc-l">DR Test Success</div><div class="mc-v">40%</div><div class="mc-s">Last test: Q4 FY2024</div></div>
+<div class="mc warn"><div class="mc-l">Mean Time to Resolve</div><div class="mc-v">18h</div><div class="mc-s">Target: &lt;4h</div></div>
+<div class="mc"><div class="mc-l">Annual IT Budget</div><div class="mc-v">R14M</div><div class="mc-s">Cloud: R4.5M</div></div>
+</div>
+<div class="g2">
+<div class="card">
+<div class="card-t">RISK HEATMAP — GROUP EXPOSURE</div>
+<div style="display:flex;gap:6px">
+<div style="display:flex;flex-direction:column;gap:2px;justify-content:flex-end;width:72px">
+<div style="height:40px;display:flex;align-items:center;font-size:8px;color:var(--ink3)">5·Catastrophic</div>
+<div style="height:40px;display:flex;align-items:center;font-size:8px;color:var(--ink3)">4·Major</div>
+<div style="height:40px;display:flex;align-items:center;font-size:8px;color:var(--ink3)">3·Moderate</div>
+<div style="height:40px;display:flex;align-items:center;font-size:8px;color:var(--ink3)">2·Minor</div>
+<div style="height:40px;display:flex;align-items:center;font-size:8px;color:var(--ink3)">1·Negligible</div>
+</div>
+<div style="flex:1">
+<div class="hm">
+<div class="hm-c hm-h"></div><div class="hm-c hm-c2"><div class="hm-dot">R01</div></div><div class="hm-c hm-c2"><div class="hm-dot">R03</div></div><div class="hm-c hm-c2"></div><div class="hm-c hm-c2"></div>
+<div class="hm-c hm-m"></div><div class="hm-c hm-h"><div class="hm-dot">R05</div></div><div class="hm-c hm-c2"><div class="hm-dot">R02</div></div><div class="hm-c hm-c2"><div class="hm-dot">R04</div></div><div class="hm-c hm-c2"></div>
+<div class="hm-c hm-l"></div><div class="hm-c hm-m"><div class="hm-dot">R08</div></div><div class="hm-c hm-h"><div class="hm-dot">R06</div></div><div class="hm-c hm-h"><div class="hm-dot">R07</div></div><div class="hm-c hm-c2"></div>
+<div class="hm-c hm-l"></div><div class="hm-c hm-l"></div><div class="hm-c hm-m"><div class="hm-dot">R09</div></div><div class="hm-c hm-h"><div class="hm-dot">R10</div></div><div class="hm-c hm-h"></div>
+<div class="hm-c hm-l"></div><div class="hm-c hm-l"></div><div class="hm-c hm-l"></div><div class="hm-c hm-m"></div><div class="hm-c hm-m"></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:3px">
+<span style="font-size:8px;color:var(--ink3);text-align:center">1·Rare</span><span style="font-size:8px;color:var(--ink3);text-align:center">2·Unlikely</span><span style="font-size:8px;color:var(--ink3);text-align:center">3·Possible</span><span style="font-size:8px;color:var(--ink3);text-align:center">4·Likely</span><span style="font-size:8px;color:var(--ink3);text-align:center">5·Almost Certain</span>
+</div></div></div>
+<div class="legend" style="margin-top:.5rem"><span><span class="ls" style="background:#d4edda"></span>Low</span><span><span class="ls" style="background:#fff3cd"></span>Medium</span><span><span class="ls" style="background:#f8d7da"></span>High</span><span><span class="ls" style="background:#c0392b"></span>Critical</span></div>
+</div>
+<div class="card">
+<div class="card-t">TOP 10 RISKS — SUMMARY</div>
+<table><thead><tr><th>ID</th><th>Risk</th><th>Rating</th></tr></thead><tbody>
+<tr><td><code>R01</code></td><td>No group-wide SIEM / security visibility</td><td><span class="b br">Critical</span></td></tr>
+<tr><td><code>R02</code></td><td>Incomplete MFA rollout — 42% gap</td><td><span class="b br">Critical</span></td></tr>
+<tr><td><code>R03</code></td><td>Untested or outdated DR plans</td><td><span class="b br">Critical</span></td></tr>
+<tr><td><code>R04</code></td><td>Weak IAM governance across OpCos</td><td><span class="b br">Critical</span></td></tr>
+<tr><td><code>R05</code></td><td>Legacy on-prem infra (NG/KE) — unsupported</td><td><span class="b ba">High</span></td></tr>
+<tr><td><code>R06</code></td><td>Vendor sprawl — no consolidated oversight</td><td><span class="b ba">High</span></td></tr>
+<tr><td><code>R07</code></td><td>No unified Group technical standards</td><td><span class="b ba">High</span></td></tr>
+<tr><td><code>R08</code></td><td>Over-reliance on external consultants</td><td><span class="b ba">High</span></td></tr>
+<tr><td><code>R09</code></td><td>Licensing inefficiencies (M365 + SaaS)</td><td><span class="b ba">Medium</span></td></tr>
+<tr><td><code>R10</code></td><td>Repeat audit findings — no closure loop</td><td><span class="b ba">Medium</span></td></tr>
+</tbody></table></div></div>
+<div class="g2">
+<div class="card">
+<div class="card-t">COMPLIANCE SCORE BY DOMAIN</div>
+<div class="pl"><span>Identity &amp; Access Management</span><span>52%</span></div><div class="pb"><div class="pf pr" style="width:52%"></div></div>
+<div class="pl" style="margin-top:.5rem"><span>Endpoint Security</span><span>61%</span></div><div class="pb"><div class="pf pa" style="width:61%"></div></div>
+<div class="pl" style="margin-top:.5rem"><span>Data &amp; Backup</span><span>74%</span></div><div class="pb"><div class="pf pa" style="width:74%"></div></div>
+<div class="pl" style="margin-top:.5rem"><span>Network Security</span><span>55%</span></div><div class="pb"><div class="pf pr" style="width:55%"></div></div>
+<div class="pl" style="margin-top:.5rem"><span>Cloud Governance</span><span>67%</span></div><div class="pb"><div class="pf pa" style="width:67%"></div></div>
+<div class="pl" style="margin-top:.5rem"><span>Vendor Management</span><span>38%</span></div><div class="pb"><div class="pf pr" style="width:38%"></div></div>
+<div class="pl" style="margin-top:.5rem"><span>DR &amp; Resilience</span><span>40%</span></div><div class="pb"><div class="pf pr" style="width:40%"></div></div>
+<div style="margin-top:.85rem;padding-top:.65rem;border-top:1px solid var(--paper3);display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--ink3)">Overall Group Compliance Score</span><span style="font-size:20px;font-weight:700;color:var(--amber)">55%</span></div>
+</div>
+<div class="card">
+<div class="card-t">COST OPTIMISATION TRACKER</div>
+<div class="chart-wrap"><canvas id="costChart"></canvas></div>
+<table><thead><tr><th>Initiative</th><th>Est. Saving</th><th>Status</th></tr></thead><tbody>
+<tr><td>Azure reserved instances</td><td>R380K/yr</td><td><span class="b bb">In Progress</span></td></tr>
+<tr><td>M365 license right-sizing</td><td>R210K/yr</td><td><span class="b ba">Scoping</span></td></tr>
+<tr><td>SaaS rationalisation</td><td>R160K/yr</td><td><span class="b bk">Planned</span></td></tr>
+<tr><td>Vendor consolidation</td><td>R290K/yr</td><td><span class="b bk">Planned</span></td></tr>
+<tr><td><strong>Total identified</strong></td><td><strong>R1.04M/yr</strong></td><td><span class="b bg">7.4% of budget</span></td></tr>
+</tbody></table></div></div>
+</section>
+<!-- S2: RISK REGISTER -->
+<section id="s2" class="sec">
+<div class="eyebrow">02 · Group Risk Register</div>
+<h1>Aggregated IT Risk Register</h1>
+<p class="subtitle">Aggregated from all four operating companies. Scored on 5×5 likelihood × impact methodology. All risks have a named owner and treatment plan.</p>
+<div class="g6" style="margin-bottom:1rem">
+<div class="mc danger"><div class="mc-l">Critical Risks</div><div class="mc-v">4</div></div>
+<div class="mc warn"><div class="mc-l">High Risks</div><div class="mc-v">4</div></div>
+<div class="mc"><div class="mc-l">Medium Risks</div><div class="mc-v">2</div></div>
+<div class="mc good"><div class="mc-l">Risks Owned</div><div class="mc-v">100%</div></div>
+</div>
+<div class="card" style="overflow-x:auto">
+<div class="card-t">FULL RISK REGISTER</div>
+<table><thead><tr><th>ID</th><th>Risk Description</th><th>OpCo</th><th>Category</th><th>L</th><th>I</th><th>Score</th><th>Rating</th><th>Owner</th><th>Treatment</th></tr></thead><tbody>
+<tr><td><code>R01</code></td><td>No group-wide SIEM. Sentinel only at HQ.</td><td>All</td><td><span class="b br">Security</span></td><td>4</td><td>5</td><td><strong>20</strong></td><td><span class="b br">Critical</span></td><td>Head of Security</td><td>Extend Sentinel to all OpCos — Q3</td></tr>
+<tr><td><code>R02</code></td><td>MFA enforced for only 58% of users.</td><td>All</td><td><span class="b br">Security</span></td><td>5</td><td>4</td><td><strong>20</strong></td><td><span class="b br">Critical</span></td><td>Regional IT Mgrs</td><td>Group MFA mandate — Q2</td></tr>
+<tr><td><code>R03</code></td><td>DR untested in NG and KE for 18+ months.</td><td>WA, EA</td><td><span class="b ba">Resilience</span></td><td>3</td><td>5</td><td><strong>15</strong></td><td><span class="b br">Critical</span></td><td>IT Risk Lead</td><td>Quarterly DR test schedule</td></tr>
+<tr><td><code>R04</code></td><td>No group IAM framework. PAM uncontrolled in 3 OpCos.</td><td>WA, EA, SA-N</td><td><span class="b br">Security</span></td><td>4</td><td>4</td><td><strong>16</strong></td><td><span class="b br">Critical</span></td><td>IT Risk Lead</td><td>IAM Framework — see Section 5</td></tr>
+<tr><td><code>R05</code></td><td>Legacy on-prem data centres in NG and KE — unsupported.</td><td>WA, EA</td><td><span class="b ba">Infrastructure</span></td><td>3</td><td>4</td><td><strong>12</strong></td><td><span class="b ba">High</span></td><td>Regional IT Mgrs</td><td>Azure migration — 18-month plan</td></tr>
+<tr><td><code>R06</code></td><td>30+ IT vendors with no performance tracking.</td><td>All</td><td><span class="b bb">Governance</span></td><td>4</td><td>3</td><td><strong>12</strong></td><td><span class="b ba">High</span></td><td>IT Risk Lead</td><td>Vendor tier + scorecard model</td></tr>
+<tr><td><code>R07</code></td><td>No group technical standards — each OpCo independent.</td><td>All</td><td><span class="b bb">Governance</span></td><td>4</td><td>3</td><td><strong>12</strong></td><td><span class="b ba">High</span></td><td>Group CIO</td><td>Technical Standards Pack — Section 3</td></tr>
+<tr><td><code>R08</code></td><td>60%+ of critical IT functions dependent on consultants.</td><td>EA, SA-N</td><td><span class="b bb">Governance</span></td><td>3</td><td>3</td><td><strong>9</strong></td><td><span class="b ba">High</span></td><td>Group CIO / HR</td><td>Internalisation + skills transfer plan</td></tr>
+<tr><td><code>R09</code></td><td>M365 licensing inconsistency across OpCos.</td><td>All</td><td><span class="b ba">Financial</span></td><td>4</td><td>2</td><td><strong>8</strong></td><td><span class="b ba">Medium</span></td><td>CFO / Group IT</td><td>License rationalisation review</td></tr>
+<tr><td><code>R10</code></td><td>3 major + 12 medium audit findings — repeat for 2 years.</td><td>All</td><td><span class="b bb">Compliance</span></td><td>5</td><td>3</td><td><strong>15</strong></td><td><span class="b ba">Medium</span></td><td>IT Risk Lead</td><td>Audit tracker + remediation governance</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- S3: TECHNICAL STANDARDS -->
+<section id="s3" class="sec">
+<div class="eyebrow">03 · Technical Standards Pack</div>
+<h1>Group Minimum Technical Baseline</h1>
+<p class="subtitle">Mandatory controls and configuration standards applicable to all AFT Group operating companies. Non-compliance must be formally risk-accepted by the OpCo IT Manager and escalated to Group CIO.</p>
+<div class="card">
+<div class="card-t">IDENTITY &amp; ACCESS STANDARDS</div>
+<div class="sb"><h4>MFA Enforcement</h4><p>Multi-factor authentication mandatory for all accounts. Microsoft Authenticator is the approved second factor. SMS OTP is prohibited for privileged accounts.</p><div class="chips"><span class="chip">Conditional Access Policy</span><span class="chip">Azure AD MFA</span><span class="chip">Per-user MFA baseline</span></div></div>
+<div class="sb"><h4>Privileged Access Management</h4><p>All admin accounts must be separated from user accounts. Privileged accounts require PIM activation with justification and approval. Session durations limited to 8 hours.</p><div class="chips"><span class="chip">Azure PIM</span><span class="chip">Break-glass accounts</span><span class="chip">Admin audit logging</span></div></div>
+<div class="sb"><h4>Password Policy</h4><p>Minimum 14 characters, passphrase encouraged. No expiry if MFA enforced. Password spray protection enabled. Banned password list active.</p><div class="chips"><span class="chip">Entra ID Password Protection</span><span class="chip">Smart Lockout</span></div></div>
+<div class="sb"><h4>Joiner/Mover/Leaver</h4><p>Account lifecycle events must complete within defined SLAs. Leavers: access revoked same day. Movers: access reviewed within 5 business days.</p><div class="chips"><span class="chip">ServiceNow workflow</span><span class="chip">HR system integration</span><span class="chip">Quarterly access review</span></div></div>
+</div>
+<div class="card">
+<div class="card-t">NETWORK SECURITY STANDARDS</div>
+<div class="sb"><h4>Firewall Baseline</h4><p>All perimeter firewalls must be vendor-supported and patched within 30 days of critical CVE. Fortinet FortiGate is the approved standard. Cisco ASA deployments must migrate by FY2026.</p><div class="chips"><span class="chip">Fortinet FortiGate</span><span class="chip">FortiManager</span><span class="chip">Monthly patch cycle</span></div></div>
+<div class="sb"><h4>VPN &amp; Remote Access</h4><p>All remote access via VPN with MFA. Split tunnelling disabled for privileged users. Site-to-site VPNs must use AES-256 + SHA-256 minimum.</p><div class="chips"><span class="chip">Azure VPN Gateway</span><span class="chip">FortiClient VPN</span><span class="chip">Always-on VPN for admins</span></div></div>
+<div class="sb"><h4>Network Segmentation</h4><p>Production, development, and management networks must be segmented. Inter-VLAN routing controlled by firewall policy. Flat networks prohibited in new deployments.</p><div class="chips"><span class="chip">VLAN segmentation</span><span class="chip">Zero Trust network access</span><span class="chip">East-west traffic logging</span></div></div>
+</div>
+<div class="g2">
+<div class="card">
+<div class="card-t">CLOUD ARCHITECTURE STANDARDS</div>
+<div class="sb"><h4>Azure Subscription Design</h4><p>Hub-spoke topology mandatory. Each OpCo in dedicated subscription with centralised networking through Hub managed by Group IT.</p><div class="chips"><span class="chip">Management Groups</span><span class="chip">Azure Policy</span><span class="chip">Defender for Cloud</span></div></div>
+<div class="sb"><h4>Tagging &amp; Cost Governance</h4><p>All Azure resources must have: Environment, Owner, CostCentre, and Project tags. Untagged resources flagged and auto-remediated via Azure Policy.</p></div>
+<div class="sb"><h4>Approved Services</h4><p>New cloud services require ARB approval before deployment. Prohibited: any service not on the approved catalogue without ARB exception.</p></div>
+</div>
+<div class="card">
+<div class="card-t">BACKUP &amp; DR STANDARDS</div>
+<div class="sb"><h4>Backup Frequency</h4><p>Tier 1 systems: daily backup, 7-year retention. Tier 2: weekly, 1-year. Tier 3: monthly, 90-day. All backups encrypted at rest and in transit.</p><div class="chips"><span class="chip">Azure Backup</span><span class="chip">Veeam (on-prem)</span><span class="chip">Immutable backups</span></div></div>
+<div class="sb"><h4>DR Testing</h4><p>Full DR test annually per OpCo. Tabletop test quarterly. Results reported to Group CIO within 5 business days. Failures require remediation within 30 days.</p></div>
+<div class="sb"><h4>RTO / RPO Targets</h4><p>Core SaaS platform: RTO 4h / RPO 1h. Supporting systems: RTO 24h / RPO 4h. Infrastructure: RTO 48h / RPO 24h.</p></div>
+</div></div>
+</section>
+<!-- S4: MATURITY ASSESSMENT -->
+<section id="s4" class="sec">
+<div class="eyebrow">04 · Maturity Assessment</div>
+<h1>IT Maturity — Per OpCo Scoring</h1>
+<p class="subtitle">Assessed using a 5-level capability maturity model across 7 IT domains. Current state as of Q2 FY2025 — prior to Group IT Risk Lead intervention. Target: 4.0 across all domains by FY2027.</p>
+<div class="g6" style="margin-bottom:1rem">
+<div class="mc warn"><div class="mc-l">AFT South Africa</div><div class="mc-v">3.1</div><div class="mc-s">Most mature OpCo</div></div>
+<div class="mc danger"><div class="mc-l">AFT West Africa</div><div class="mc-v">2.2</div><div class="mc-s">Nigeria + Ghana</div></div>
+<div class="mc danger"><div class="mc-l">AFT East Africa</div><div class="mc-v">2.0</div><div class="mc-s">Kenya</div></div>
+<div class="mc danger"><div class="mc-l">AFT Southern Africa</div><div class="mc-v">2.4</div><div class="mc-s">Botswana + Namibia</div></div>
+<div class="mc warn"><div class="mc-l">Group Average</div><div class="mc-v">2.4</div><div class="mc-s">Target: 4.0 by FY2027</div></div>
+</div>
+<div class="g2">
+<div class="card">
+<div class="card-t">RADAR — ALL OpCos</div>
+<div class="chart-wrap-lg"><canvas id="radarChart"></canvas></div>
+<div class="legend" style="justify-content:center"><span><span class="ls" style="background:#1a4a8a"></span>AFT SA</span><span><span class="ls" style="background:#b5391c"></span>AFT WA</span><span><span class="ls" style="background:#1a6640"></span>AFT EA</span><span><span class="ls" style="background:#8a4f00"></span>AFT SA-N</span></div>
+</div>
+<div class="card">
+<div class="card-t">DOMAIN SCORES BY OpCo</div>
+<table><thead><tr><th>Domain</th><th>AFT SA</th><th>AFT WA</th><th>AFT EA</th><th>AFT SA-N</th></tr></thead><tbody>
+<tr><td>GRC</td><td>3.0</td><td>1.5</td><td>1.5</td><td>2.0</td></tr>
+<tr><td>Security</td><td>3.5</td><td>2.0</td><td>2.0</td><td>2.5</td></tr>
+<tr><td>Infrastructure</td><td>3.5</td><td>2.5</td><td>2.5</td><td>3.0</td></tr>
+<tr><td>DR &amp; Resilience</td><td>3.0</td><td>1.5</td><td>1.5</td><td>2.0</td></tr>
+<tr><td>IAM</td><td>3.0</td><td>2.0</td><td>2.0</td><td>2.5</td></tr>
+<tr><td>Cloud Governance</td><td>3.5</td><td>2.5</td><td>2.0</td><td>2.5</td></tr>
+<tr><td>Vendor Mgmt</td><td>2.5</td><td>2.0</td><td>2.0</td><td>2.0</td></tr>
+<tr style="font-weight:600;background:var(--paper)"><td>Average</td><td>3.1</td><td>2.0</td><td>1.9</td><td>2.4</td></tr>
+</tbody></table>
+<div style="margin-top:.75rem;padding:.65rem;background:var(--paper);border-radius:var(--rl2);border:1px solid var(--border);font-size:10.5px;color:var(--ink3)"><strong style="color:var(--ink2)">Scale:</strong> 1=Initial · 2=Developing · 3=Defined · 4=Managed · 5=Optimised</div>
+</div></div>
+<div class="card">
+<div class="card-t">TARGET STATE ROADMAP</div>
+<div class="g3">
+<div><h4 style="font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem">FY2025 — Foundation</h4><div class="tl"><div class="tli"><h4>IAM framework deployed</h4><p>MFA 100%, JML controls, PIM live</p></div><div class="tli"><h4>Sentinel expanded</h4><p>SIEM active across all OpCos</p></div><div class="tli"><h4>DR tests completed</h4><p>All 4 OpCos tested and reported</p></div></div></div>
+<div><h4 style="font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem">FY2026 — Standardisation</h4><div class="tl"><div class="tli"><h4>Technical standards enforced</h4><p>ARB operational, standards audited</p></div><div class="tli"><h4>Vendor consolidation</h4><p>Tier model live, scorecards quarterly</p></div><div class="tli"><h4>Legacy migration started</h4><p>NG and KE cloud migration underway</p></div></div></div>
+<div><h4 style="font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem">FY2027 — Optimisation</h4><div class="tl"><div class="tli"><h4>Target maturity: 4.0</h4><p>All domains measured and managed</p></div><div class="tli"><h4>Full cloud-native</h4><p>Legacy infra decommissioned</p></div><div class="tli"><h4>Security CoE active</h4><p>Group community of practice</p></div></div></div>
+</div></div>
+</section>
+
+<!-- S5: IAM FRAMEWORK -->
+<section id="s5" class="sec">
+<div class="eyebrow">05 · IAM Framework</div>
+<h1>Identity &amp; Access Management Framework</h1>
+<p class="subtitle">Group-wide IAM framework covering MFA policy, privileged access governance, and Joiner/Mover/Leaver lifecycle controls for all ~1,850 employees and 25,000 field app users.</p>
+<div class="card">
+<div class="card-t">MFA POLICY</div>
+<div class="g2">
+<div>
+<div class="sb"><h4>Scope</h4><p>All AFT Group employees, contractors, and third-party users accessing group systems. No exceptions without written approval from Group CIO.</p></div>
+<div class="sb"><h4>Approved MFA Methods (in preference order)</h4><p>1. Microsoft Authenticator (push) — preferred · 2. FIDO2 hardware key (privileged) · 3. TOTP app (fallback only) · 4. SMS OTP — prohibited for admin accounts</p></div>
+<div class="sb"><h4>Conditional Access Policies</h4><p>Block legacy authentication. Require compliant device. Require MFA for all cloud app access. Named locations defined per OpCo.</p><div class="chips"><span class="chip">CA001: Require MFA — All Users</span><span class="chip">CA002: Block Legacy Auth</span><span class="chip">CA003: Device Compliance</span><span class="chip">CA004: Privileged Roles MFA</span></div></div>
+</div>
+<div>
+<div class="card-t">MFA COVERAGE STATUS</div>
+<div style="height:160px;position:relative"><canvas id="mfaChart"></canvas></div>
+<div class="legend" style="justify-content:center;margin-top:.5rem"><span><span class="ls" style="background:#27ae60"></span>MFA Active 58%</span><span><span class="ls" style="background:#c0392b"></span>MFA Gap 42%</span></div>
+<div class="inf inf-r" style="margin-top:.65rem">Target: 100% MFA coverage by Q2 FY2025. OpCo IT Managers accountable for regional rollout.</div>
+</div></div></div>
+<div class="card">
+<div class="card-t">PRIVILEGED ACCESS MODEL</div>
+<table><thead><tr><th>Tier</th><th>Account Type</th><th>Requirements</th><th>Session</th><th>Review</th></tr></thead><tbody>
+<tr><td><span class="b br">Tier 0</span></td><td>Global / Domain Admin</td><td>Dedicated account, FIDO2 key, PIM mandatory, no email access</td><td>1h max, full audit log</td><td>Monthly</td></tr>
+<tr><td><span class="b ba">Tier 1</span></td><td>Server / Infra Admin</td><td>Separate admin account, Authenticator MFA, PIM with justification</td><td>4h max, privileged workstation</td><td>Quarterly</td></tr>
+<tr><td><span class="b bb">Tier 2</span></td><td>App / Service Account</td><td>Non-interactive, managed identity preferred, password rotation ≥90 days</td><td>Least-privilege RBAC, audit logging</td><td>Bi-annual</td></tr>
+<tr><td><span class="b bk">Tier 3</span></td><td>Standard (elevated perms)</td><td>Standard account with group-based access, Authenticator MFA</td><td>Role-based, manager approval</td><td>Annual</td></tr>
+</tbody></table>
+<div class="inf inf-b" style="margin-top:.65rem">Break-glass: Two emergency global admin accounts per OpCo stored in physical safe. Credentials rotated quarterly. Use must be notified to Group CIO and Head of Security within 1 hour.</div>
+</div>
+<div class="card">
+<div class="card-t">JOINER / MOVER / LEAVER CONTROLS</div>
+<div class="jml">
+<div class="jml-s"><h4>Joiner</h4><ul>
+<li>HR triggers provisioning on hire confirmation</li>
+<li>Standard access via role template within 1 business day</li>
+<li>Privileged access via separate request + approval</li>
+<li>MFA enrollment before first login</li>
+<li>Manager confirms access within 5 days of start</li>
+<li>30-day post-join access review</li>
+</ul></div>
+<div class="jml-s"><h4>Mover</h4><ul>
+<li>HR triggers role-change ticket on transfer</li>
+<li>Previous role access removed within 5 business days</li>
+<li>New role access provisioned from updated template</li>
+<li>Privileged access re-evaluated and re-approved</li>
+<li>Both managers confirm within 10 days</li>
+<li>Access certification triggered immediately</li>
+</ul></div>
+<div class="jml-s"><h4>Leaver</h4><ul>
+<li>HR notifies IT before last day (not day of departure)</li>
+<li>All access revoked on termination date</li>
+<li>Privileged access revoked immediately on dismissal</li>
+<li>Email forwarding: 30-day max then disable</li>
+<li>Data preserved per retention policy (90 days)</li>
+<li>Manager confirms completion within 2 business days</li>
+</ul></div>
+</div>
+<div style="margin-top:.75rem;padding:.65rem;background:var(--paper);border-radius:var(--rl2);border:1px solid var(--border);font-size:11.5px;color:var(--ink2)">Access certification runs quarterly. All managers must certify direct reports' access within 10 business days. Non-response triggers escalation to OpCo IT Manager then Group IT Risk Lead.</div>
+</div>
+</section>
+<!-- S6: DR & RESILIENCE -->
+<section id="s6" class="sec">
+<div class="eyebrow">06 · DR &amp; Resilience Framework</div>
+<h1>Disaster Recovery &amp; Business Resilience</h1>
+<p class="subtitle">Group-wide DR framework defining recovery objectives, test schedule, and reporting obligations across all operating companies and system tiers.</p>
+<div class="card"><div class="card-t">RTO / RPO DEFINITIONS BY TIER</div>
+<table><thead><tr><th>Tier</th><th>Systems</th><th>RTO</th><th>RPO</th><th>Backup Freq.</th><th>Replication</th></tr></thead><tbody>
+<tr><td><span class="b br">Tier 1 — Mission Critical</span></td><td>AFT SaaS platform, Azure SQL, AD, Core networking</td><td><strong>4 hours</strong></td><td><strong>1 hour</strong></td><td>Continuous + daily snapshot</td><td>Azure geo-redundant (LRS + GRS)</td></tr>
+<tr><td><span class="b ba">Tier 2 — Business Critical</span></td><td>Power BI, ERP, Email (M365), VPN infrastructure</td><td><strong>24 hours</strong></td><td><strong>4 hours</strong></td><td>Every 4 hours</td><td>Azure Backup + Veeam</td></tr>
+<tr><td><span class="b bb">Tier 3 — Important</span></td><td>Dev/test environments, internal wikis, reporting</td><td><strong>48 hours</strong></td><td><strong>24 hours</strong></td><td>Daily</td><td>Azure Backup (LRS)</td></tr>
+<tr><td><span class="b bk">Tier 4 — Non-Critical</span></td><td>Archive data, historical reports, training envs</td><td><strong>5 days</strong></td><td><strong>72 hours</strong></td><td>Weekly</td><td>Azure cold storage</td></tr>
+</tbody></table></div>
+<div class="g2">
+<div class="card"><div class="card-t">DR TEST SCHEDULE — FY2025</div>
+<table><thead><tr><th>Quarter</th><th>OpCo</th><th>Test Type</th><th>Status</th></tr></thead><tbody>
+<tr><td>Q1</td><td>AFT South Africa</td><td>Full failover test</td><td><span class="b bg">Completed</span></td></tr>
+<tr><td>Q1</td><td>All OpCos</td><td>Tabletop exercise</td><td><span class="b bg">Completed</span></td></tr>
+<tr><td>Q2</td><td>AFT West Africa</td><td>Full failover test</td><td><span class="b bb">Scheduled</span></td></tr>
+<tr><td>Q2</td><td>AFT East Africa</td><td>Backup restore test</td><td><span class="b bb">Scheduled</span></td></tr>
+<tr><td>Q3</td><td>AFT East Africa</td><td>Full failover test</td><td><span class="b bk">Planned</span></td></tr>
+<tr><td>Q3</td><td>AFT Southern Africa</td><td>Full failover test</td><td><span class="b bk">Planned</span></td></tr>
+<tr><td>Q4</td><td>All OpCos</td><td>Group-wide tabletop</td><td><span class="b bk">Planned</span></td></tr>
+</tbody></table></div>
+<div class="card"><div class="card-t">DR TEST REPORTING TEMPLATE</div>
+<div class="sb"><h4>Test Summary</h4><p>Date · OpCo · Test type · Tier 1 systems included · Lead engineer · Observers</p></div>
+<div class="sb"><h4>Results</h4><p>RTO achieved vs target · RPO achieved vs target · Systems failed to recover · Manual interventions required</p></div>
+<div class="sb"><h4>Issues &amp; Gaps</h4><p>For each issue: Description · Severity · Root cause · Remediation action · Owner · Due date</p></div>
+<div class="sb"><h4>Sign-off</h4><p>OpCo IT Manager sign-off within 5 business days. Submitted to Group IT Risk Lead. Escalation to Group CIO if critical issues identified.</p></div>
+<div class="inf inf-a">DR test success rate is currently 40%. Q2 target: 70%. FY2025 annual target: 90%+ across all OpCos.</div>
+</div></div>
+</section>
+
+<!-- S7: AUDIT & FINDINGS -->
+<section id="s7" class="sec">
+<div class="eyebrow">07 · Audit &amp; Findings Tracker</div>
+<h1>Audit Findings &amp; Remediation Register</h1>
+<p class="subtitle">All internal and external audit findings tracked with linked risk register entries, remediation owners, and closure status.</p>
+<div class="g6" style="margin-bottom:1rem">
+<div class="mc danger"><div class="mc-l">High Findings Open</div><div class="mc-v">3</div></div>
+<div class="mc warn"><div class="mc-l">Medium Findings Open</div><div class="mc-v">9</div></div>
+<div class="mc good"><div class="mc-l">Closed YTD</div><div class="mc-v">6</div></div>
+<div class="mc danger"><div class="mc-l">Repeat Findings</div><div class="mc-v">4</div><div class="mc-s">2 consecutive years</div></div>
+</div>
+<div class="card" style="overflow-x:auto"><div class="card-t">FINDINGS REGISTER</div>
+<table><thead><tr><th>Ref</th><th>Finding</th><th>Source</th><th>Sev.</th><th>Risk</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody>
+<tr><td><code>AF-001</code></td><td>No SIEM coverage outside HQ — <strong>repeat (2nd yr)</strong></td><td>External</td><td><span class="b br">High</span></td><td><code>R01</code></td><td>Head of Security</td><td>Q3 FY25</td><td><span class="b bb">In Progress</span></td></tr>
+<tr><td><code>AF-002</code></td><td>MFA not enforced for all accounts — <strong>repeat</strong></td><td>External</td><td><span class="b br">High</span></td><td><code>R02</code></td><td>Regional IT Mgrs</td><td>Q2 FY25</td><td><span class="b bb">In Progress</span></td></tr>
+<tr><td><code>AF-003</code></td><td>No documented privileged access review in AFT WA and EA</td><td>Internal</td><td><span class="b br">High</span></td><td><code>R04</code></td><td>IT Risk Lead</td><td>Q2 FY25</td><td><span class="b ba">Started</span></td></tr>
+<tr><td><code>AF-004</code></td><td>DR plans not tested in NG and KE for 18+ months — <strong>repeat</strong></td><td>External</td><td><span class="b ba">Medium</span></td><td><code>R03</code></td><td>IT Risk Lead</td><td>Q3 FY25</td><td><span class="b bb">Scheduled</span></td></tr>
+<tr><td><code>AF-005</code></td><td>Vendor contracts not reviewed in 3+ years in AFT EA</td><td>Internal</td><td><span class="b ba">Medium</span></td><td><code>R06</code></td><td>OpCo IT Mgr (EA)</td><td>Q3 FY25</td><td><span class="b bk">Not Started</span></td></tr>
+<tr><td><code>AF-006</code></td><td>No group IT technical standards documented</td><td>Internal</td><td><span class="b ba">Medium</span></td><td><code>R07</code></td><td>IT Risk Lead</td><td>Q2 FY25</td><td><span class="b bg">Closed</span></td></tr>
+<tr><td><code>AF-007</code></td><td>Backup monitoring not automated — failures missed in Q4</td><td>Internal</td><td><span class="b ba">Medium</span></td><td><code>R03</code></td><td>AFT SA IT</td><td>Q1 FY25</td><td><span class="b bg">Closed</span></td></tr>
+<tr><td><code>AF-008</code></td><td>Azure cost governance tags not enforced across subscriptions</td><td>Internal</td><td><span class="b ba">Medium</span></td><td><code>R09</code></td><td>Group IT / Cloud</td><td>Q3 FY25</td><td><span class="b ba">Started</span></td></tr>
+<tr><td><code>AF-009</code></td><td>Leaver process in AFT SA-N not completed same-day (3 incidents)</td><td>Internal</td><td><span class="b ba">Medium</span></td><td><code>R04</code></td><td>OpCo IT Mgr (SA-N)</td><td>Q2 FY25</td><td><span class="b bg">Closed</span></td></tr>
+</tbody></table></div>
+</section>
+
+<!-- S8: VENDOR GOVERNANCE -->
+<section id="s8" class="sec">
+<div class="eyebrow">08 · Vendor Governance Model</div>
+<h1>Vendor Management &amp; Governance</h1>
+<p class="subtitle">Structured approach to vendor classification, performance management, and cost optimisation. Targets reduction from 30+ vendors to under 15 by FY2026 end.</p>
+<div class="g2">
+<div class="card"><div class="card-t">VENDOR TIER MODEL</div>
+<div class="vt vt1"><div class="vtl">Tier 1 — Strategic Partners</div><p style="font-size:12px;color:var(--ink2);margin-bottom:5px">Mission-critical, multi-year. Executive sponsorship. Quarterly business reviews.</p><div class="chips"><span class="chip">Microsoft</span><span class="chip">Fortinet</span><span class="chip">Veeam</span><span class="chip">Azure CSP</span></div></div>
+<div class="vt vt2"><div class="vtl">Tier 2 — Preferred Suppliers</div><p style="font-size:12px;color:var(--ink2);margin-bottom:5px">Important with alternatives. Annual reviews. Performance SLAs enforced.</p><div class="chips"><span class="chip">Regional network providers</span><span class="chip">Hardware OEMs</span><span class="chip">ISPs</span><span class="chip">Monitoring tools</span></div></div>
+<div class="vt vt3"><div class="vtl">Tier 3 — Commodity / Transactional</div><p style="font-size:12px;color:var(--ink2);margin-bottom:5px">Easily replaceable. Standard terms only. No dedicated relationship manager.</p><div class="chips"><span class="chip">Local break-fix</span><span class="chip">Consumables</span><span class="chip">Transient contractors</span></div></div>
+</div>
+<div class="card"><div class="card-t">TIER 1 VENDOR SCORECARD</div>
+<table><thead><tr><th>Vendor</th><th>SLA</th><th>Cost Value</th><th>Support</th><th>Score</th></tr></thead><tbody>
+<tr><td><strong>Microsoft</strong></td><td><span class="b bg">92%</span></td><td><span class="b ba">Moderate</span></td><td><span class="b bg">Good</span></td><td><strong>81/100</strong></td></tr>
+<tr><td><strong>Fortinet</strong></td><td><span class="b bg">95%</span></td><td><span class="b bg">Good</span></td><td><span class="b ba">Moderate</span></td><td><strong>76/100</strong></td></tr>
+<tr><td><strong>Veeam</strong></td><td><span class="b bg">98%</span></td><td><span class="b bg">Good</span></td><td><span class="b bg">Good</span></td><td><strong>84/100</strong></td></tr>
+<tr><td><strong>CSP Partner</strong></td><td><span class="b ba">78%</span></td><td><span class="b ba">Moderate</span></td><td><span class="b br">Poor</span></td><td><strong style="color:var(--accent)">58/100</strong></td></tr>
+</tbody></table>
+<div class="inf inf-r">CSP Partner below 60/100 threshold. Performance Improvement Plan initiated. Review in 60 days with replacement shortlist prepared.</div>
+<div style="margin-top:.75rem">
+<div class="pl"><span>SLA &amp; Uptime</span><span>30%</span></div><div class="pb"><div class="pf pbl" style="width:30%"></div></div>
+<div class="pl" style="margin-top:.4rem"><span>Cost vs Value</span><span>25%</span></div><div class="pb"><div class="pf pbl" style="width:25%"></div></div>
+<div class="pl" style="margin-top:.4rem"><span>Support Quality</span><span>25%</span></div><div class="pb"><div class="pf pbl" style="width:25%"></div></div>
+<div class="pl" style="margin-top:.4rem"><span>Innovation / Roadmap</span><span>20%</span></div><div class="pb"><div class="pf pbl" style="width:20%"></div></div>
+</div></div></div>
+</section>
+
+<!-- S9: CLOUD OPTIMISATION -->
+<section id="s9" class="sec">
+<div class="eyebrow">09 · Cloud Optimisation Strategy</div>
+<h1>Cloud Cost Optimisation Plan</h1>
+<p class="subtitle">Targeting R1.04M in annual savings from Azure reserved instances, M365 license right-sizing, and SaaS rationalisation across the group's R4.5M annual cloud spend.</p>
+<div class="g6" style="margin-bottom:1rem">
+<div class="mc"><div class="mc-l">Annual Cloud Spend</div><div class="mc-v">R4.5M</div></div>
+<div class="mc warn"><div class="mc-l">Est. Waste</div><div class="mc-v">~23%</div><div class="mc-s">~R1.04M</div></div>
+<div class="mc good"><div class="mc-l">Savings Identified</div><div class="mc-v">R1.04M</div></div>
+<div class="mc"><div class="mc-l">Full Implementation</div><div class="mc-v">FY2026</div></div>
+</div>
+<div class="card"><div class="card-t">RESERVED INSTANCES STRATEGY</div>
+<div class="g2">
+<div>
+<div class="sb"><h4>Current State</h4><p>85% of Azure workloads on pay-as-you-go (PAYG). Only 15% on reserved instances. No savings plan. Estimated over-spend: R380K/year.</p></div>
+<div class="sb"><h4>Target State</h4><p>Migrate all stable, predictable workloads to 1-year or 3-year reserved instances. Maintain 20% PAYG buffer for burst and development.</p><div class="chips"><span class="chip">1-year RI: 60% of workloads</span><span class="chip">3-year RI: 20% (core infra)</span><span class="chip">PAYG: 20% (burst/dev)</span></div></div>
+</div>
+<div>
+<div style="height:180px;position:relative"><canvas id="riChart"></canvas></div>
+<div class="legend" style="justify-content:center;margin-top:.4rem"><span><span class="ls" style="background:#c0392b"></span>PAYG (current) 85%</span><span><span class="ls" style="background:#27ae60"></span>Reserved 15%</span></div>
+<div class="inf inf-g" style="margin-top:.5rem">Estimated saving from RI adoption: R380K/yr · Target: Q3 FY2025</div>
+</div></div></div>
+<div class="g2">
+<div class="card"><div class="card-t">M365 LICENSE CONSOLIDATION</div>
+<table><thead><tr><th>OpCo</th><th>Current</th><th>Users</th><th>Recommended</th><th>Saving</th></tr></thead><tbody>
+<tr><td>AFT SA (HQ)</td><td>E5</td><td>250</td><td>E5 (retain)</td><td>—</td></tr>
+<tr><td>AFT SA (field)</td><td>E3</td><td>400</td><td>F3 Frontline</td><td>R62K/yr</td></tr>
+<tr><td>AFT West Africa</td><td>Mixed E1/E3</td><td>180</td><td>E3 (standardise)</td><td>R28K/yr</td></tr>
+<tr><td>AFT East Africa</td><td>E1 + add-ons</td><td>120</td><td>E3 (consolidate)</td><td>R35K/yr</td></tr>
+<tr><td>Unused licenses</td><td>Various</td><td>~85 orphaned</td><td>Decommission</td><td>R85K/yr</td></tr>
+<tr style="font-weight:600"><td>Total</td><td></td><td></td><td></td><td>R210K/yr</td></tr>
+</tbody></table></div>
+<div class="card"><div class="card-t">SaaS RATIONALISATION</div>
+<div class="sb"><h4>Current Landscape</h4><p>45 SaaS tools identified across group. 18 have overlapping functionality. 12 have fewer than 5 active users. No central SaaS register or approval process.</p></div>
+<div class="sb"><h4>Rationalisation Actions</h4><p>Consolidate video conferencing to Teams only (retire 2 alternatives). Retire 6 low-use tools. Renegotiate 4 contracts at renewal. Mandate ARB approval for all new SaaS.</p></div>
+<div class="inf inf-g">Identified SaaS saving: R160K/yr · 8 tools to be decommissioned by Q4 FY2025</div>
+</div></div>
+</section>
+
+<!-- S10: ARB CHARTER -->
+<section id="s10" class="sec">
+<div class="eyebrow">10 · Architecture Review Board</div>
+<h1>ARB Charter — Governance for New Projects</h1>
+<p class="subtitle">The ARB provides governance oversight for all significant technology decisions across AFT Group. No new platform, infrastructure, or significant system change may proceed without ARB review.</p>
+<div class="g2">
+<div class="card"><div class="card-t">ARB COMPOSITION</div>
+<table><thead><tr><th>Role</th><th>Membership</th><th>Vote</th></tr></thead><tbody>
+<tr><td>IT Risk &amp; Tech Lead</td><td>Permanent — Chair</td><td><span class="b br">Casting vote</span></td></tr>
+<tr><td>Group CIO</td><td>Permanent — Sponsor</td><td><span class="b bb">Full vote</span></td></tr>
+<tr><td>Head of Security</td><td>Permanent</td><td><span class="b bb">Full vote</span></td></tr>
+<tr><td>Cloud/Infra Architect</td><td>Permanent</td><td><span class="b bb">Full vote</span></td></tr>
+<tr><td>OpCo IT Manager</td><td>Quarterly rotation</td><td><span class="b bb">Full vote</span></td></tr>
+<tr><td>Finance representative</td><td>As required</td><td><span class="b bk">Advisory</span></td></tr>
+</tbody></table></div>
+<div class="card"><div class="card-t">WHAT REQUIRES ARB REVIEW</div>
+<table><thead><tr><th>Threshold</th><th>Examples</th></tr></thead><tbody>
+<tr><td><strong>Always required</strong></td><td>New platforms, cloud services, vendor contracts &gt;R50K, security tool changes, infra changes affecting 2+ OpCos</td></tr>
+<tr><td><strong>Required if &gt;R20K</strong></td><td>SaaS subscriptions, network changes, on-prem infrastructure upgrades</td></tr>
+<tr><td><strong>Expedited review</strong></td><td>Emergency changes — CTO/CIO co-approval within 24h, full ARB retrospective within 30 days</td></tr>
+<tr><td><strong>Not required</strong></td><td>Patching, minor config changes, approved standard equipment, BAU under R5K</td></tr>
+</tbody></table></div></div>
+<div class="card"><div class="card-t">ARB 6-PHASE REVIEW PROCESS</div>
+<div class="g3">
+<div class="arb-p"><div class="arb-n">Phase 01</div><h4>Submission</h4><p style="font-size:11.5px;color:var(--ink3);line-height:1.5;margin-bottom:.4rem">Sponsor submits ARB form ≥5 business days before decision needed.</p><div class="chips"><span class="chip">Business case</span><span class="chip">Cost estimate</span><span class="chip">Architecture diagram</span><span class="chip">Risk assessment</span></div></div>
+<div class="arb-p"><div class="arb-n">Phase 02</div><h4>Pre-Review Assessment</h4><p style="font-size:11.5px;color:var(--ink3);line-height:1.5;margin-bottom:.4rem">ARB Chair reviews. Security and infra leads provide written input within 2 days.</p><div class="chips"><span class="chip">Security review</span><span class="chip">Standards check</span><span class="chip">Completeness gate</span></div></div>
+<div class="arb-p"><div class="arb-n">Phase 03</div><h4>ARB Meeting</h4><p style="font-size:11.5px;color:var(--ink3);line-height:1.5;margin-bottom:.4rem">Bi-weekly. Sponsor presents max 15 minutes. Board deliberates. Decision recorded.</p><div class="chips"><span class="chip">Approve</span><span class="chip">Approve with conditions</span><span class="chip">Defer</span><span class="chip">Reject</span></div></div>
+<div class="arb-p"><div class="arb-n">Phase 04</div><h4>Decision &amp; Conditions</h4><p style="font-size:11.5px;color:var(--ink3);line-height:1.5;margin-bottom:.4rem">Formal decision letter within 2 business days. Conditions tracked in ARB register.</p><div class="chips"><span class="chip">Decision letter</span><span class="chip">Condition register</span></div></div>
+<div class="arb-p"><div class="arb-n">Phase 05</div><h4>Implementation Oversight</h4><p style="font-size:11.5px;color:var(--ink3);line-height:1.5;margin-bottom:.4rem">Progress reported at each ARB session. Scope changes &gt;20% require re-review.</p><div class="chips"><span class="chip">Progress reporting</span><span class="chip">Scope control</span></div></div>
+<div class="arb-p"><div class="arb-n">Phase 06</div><h4>Post-Implementation Review</h4><p style="font-size:11.5px;color:var(--ink3);line-height:1.5;margin-bottom:.4rem">Within 90 days of go-live: benefits realised, lessons learned, standards updated.</p><div class="chips"><span class="chip">Benefits review</span><span class="chip">Lessons learned</span><span class="chip">ARB closure</span></div></div>
+</div></div>
+</section>
+<!-- S11: IT OPERATING MODEL -->
+<section id="s11" class="sec">
+<div class="eyebrow">11 · IT Operating Model</div>
+<h1>Group IT Operating Model &amp; RACI</h1>
+<p class="subtitle">Decision rights, accountability, and escalation paths across Group IT, all four operating companies, and key internal stakeholders. Clarity on who owns what — and who must be consulted, informed, or escalated to.</p>
+<div class="card">
+<div class="card-t">RACI MATRIX — KEY IT DECISIONS</div>
+<div style="overflow-x:auto">
+<table><thead><tr><th style="min-width:185px">Decision / Activity</th><th style="text-align:center;min-width:70px">Group CIO</th><th style="text-align:center;min-width:80px">IT Risk Lead</th><th style="text-align:center;min-width:75px">Head Security</th><th style="text-align:center;min-width:70px">OpCo IT Mgr</th><th style="text-align:center;min-width:50px">ARB</th><th style="text-align:center;min-width:65px">Internal Audit</th><th style="text-align:center;min-width:55px">CFO</th><th style="text-align:center;min-width:45px">HR</th></tr></thead>
+<tbody>
+<tr><td colspan="9" style="background:var(--paper2);font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);padding:5px 9px">Security &amp; Identity</td></tr>
+<tr><td>Approve MFA policy and enforcement</td><td style="text-align:center"><span class="b bb">A</span></td><td style="text-align:center"><span class="b br">R</span></td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center">—</td><td style="text-align:center"><span class="b bk">I</span></td><td style="text-align:center">—</td><td style="text-align:center">—</td></tr>
+<tr><td>Declare and manage a security incident</td><td style="text-align:center"><span class="b bk">I</span></td><td style="text-align:center"><span class="b bb">A</span></td><td style="text-align:center"><span class="b br">R</span></td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center">—</td><td style="text-align:center"><span class="b bk">I</span></td><td style="text-align:center"><span class="b bk">I</span></td><td style="text-align:center">—</td></tr>
+<tr><td>Approve privileged access (Tier 0/1)</td><td style="text-align:center">—</td><td style="text-align:center"><span class="b bb">A</span></td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center"><span class="b br">R</span></td><td style="text-align:center">—</td><td style="text-align:center">—</td><td style="text-align:center">—</td><td style="text-align:center">—</td></tr>
+<tr><td>Execute JML (Joiner / Mover / Leaver)</td><td style="text-align:center">—</td><td style="text-align:center"><span class="b bb">A</span></td><td style="text-align:center"><span class="b bk">I</span></td><td style="text-align:center"><span class="b br">R</span></td><td style="text-align:center">—</td><td style="text-align:center">—</td><td style="text-align:center">—</td><td style="text-align:center"><span class="b bg">C</span></td></tr>
+<tr><td colspan="9" style="background:var(--paper2);font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);padding:5px 9px">Architecture &amp; Projects</td></tr>
+<tr><td>Approve new technology / platform (ARB)</td><td style="text-align:center"><span class="b bk">I</span></td><td style="text-align:center"><span class="b bb">A</span></td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center"><span class="b br">R</span></td><td style="text-align:center">—</td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center">—</td></tr>
+<tr><td>Set and enforce technical standards</td><td style="text-align:center"><span class="b bb">A</span></td><td style="text-align:center"><span class="b br">R</span></td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center"><span class="b bk">I</span></td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center"><span class="b bk">I</span></td><td style="text-align:center">—</td><td style="text-align:center">—</td></tr>
+<tr><td colspan="9" style="background:var(--paper2);font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);padding:5px 9px">Risk, Audit &amp; Compliance</td></tr>
+<tr><td>Own and update Group Risk Register</td><td style="text-align:center"><span class="b bk">I</span></td><td style="text-align:center"><span class="b br">R</span></td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center">—</td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center">—</td><td style="text-align:center">—</td></tr>
+<tr><td>Respond to and close audit findings</td><td style="text-align:center"><span class="b bk">I</span></td><td style="text-align:center"><span class="b bb">A</span></td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center"><span class="b br">R</span></td><td style="text-align:center">—</td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center">—</td><td style="text-align:center">—</td></tr>
+<tr><td>Execute and report DR tests</td><td style="text-align:center"><span class="b bk">I</span></td><td style="text-align:center"><span class="b bb">A</span></td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center"><span class="b br">R</span></td><td style="text-align:center">—</td><td style="text-align:center"><span class="b bk">I</span></td><td style="text-align:center">—</td><td style="text-align:center">—</td></tr>
+<tr><td colspan="9" style="background:var(--paper2);font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);padding:5px 9px">Finance &amp; Vendors</td></tr>
+<tr><td>Approve IT budget and spend</td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center"><span class="b br">R</span></td><td style="text-align:center">—</td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center">—</td><td style="text-align:center">—</td><td style="text-align:center"><span class="b bb">A</span></td><td style="text-align:center">—</td></tr>
+<tr><td>Manage Tier 1 strategic vendors</td><td style="text-align:center"><span class="b bk">I</span></td><td style="text-align:center"><span class="b bb">A</span></td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center">—</td><td style="text-align:center">—</td><td style="text-align:center"><span class="b bg">C</span></td><td style="text-align:center">—</td></tr>
+</tbody></table></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:.75rem;font-size:11px;color:var(--ink3)">
+<span><span class="b br">R</span> Responsible — does the work</span>
+<span><span class="b bb">A</span> Accountable — owns the outcome</span>
+<span><span class="b bg">C</span> Consulted — must be asked</span>
+<span><span class="b bk">I</span> Informed — must be told</span>
+</div></div>
+<div class="card">
+<div class="card-t">ESCALATION PATHS</div>
+<div class="g3">
+<div><div style="font-size:10px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem">Security Incident</div><div class="tl">
+<div class="tli"><h4>OpCo IT detects incident</h4><p>Immediately notify Head of Security</p></div>
+<div class="tli"><h4>Head of Security classifies P1–P4</h4><p>Within 30 minutes of notification</p></div>
+<div class="tli"><h4>P1/P2: Escalate to IT Risk Lead</h4><p>Notify Group CIO within 1 hour</p></div>
+<div class="tli"><h4>Group CIO notifies Board</h4><p>If material business impact confirmed</p></div>
+</div></div>
+<div><div style="font-size:10px;font-weight:600;color:var(--amber);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem">Risk / Audit</div><div class="tl">
+<div class="tli"><h4>OpCo identifies new/changed risk</h4><p>Report to IT Risk Lead within 5 days</p></div>
+<div class="tli"><h4>IT Risk Lead assesses and scores</h4><p>Updates register, classifies severity</p></div>
+<div class="tli"><h4>Critical risk: brief Group CIO</h4><p>Within 24h of identification</p></div>
+<div class="tli"><h4>Board-level risk: quarterly pack</h4><p>Notify Audit Committee if material</p></div>
+</div></div>
+<div><div style="font-size:10px;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem">Architecture / ARB</div><div class="tl">
+<div class="tli"><h4>OpCo requests new technology</h4><p>Submits ARB form ≥5 days prior</p></div>
+<div class="tli"><h4>ARB Chair pre-screens submission</h4><p>Completeness check within 2 days</p></div>
+<div class="tli"><h4>ARB votes at bi-weekly meeting</h4><p>Decision letter issued within 2 days</p></div>
+<div class="tli"><h4>Decisions logged in ARB register</h4><p>Reported to Group CIO quarterly</p></div>
+</div></div>
+</div></div>
+</section>
+
+<!-- S12: CYBER INCIDENT MANAGEMENT -->
+<section id="s12" class="sec">
+<div class="eyebrow">12 · Cyber Security Incident Management</div>
+<h1>Cyber Incident Management Framework</h1>
+<p class="subtitle">Formal structure for detecting, classifying, escalating, and resolving cyber security incidents across all AFT Group operating companies. Covers SOC process, regulatory notification timelines, and crisis communications.</p>
+<div class="card"><div class="card-t">SEVERITY CLASSIFICATION FRAMEWORK</div>
+<table><thead><tr><th>Priority</th><th>Description</th><th>Examples</th><th>Response SLA</th><th>Notify</th></tr></thead><tbody>
+<tr><td><span class="b br" style="font-size:11px;padding:3px 8px">P1 — Critical</span></td><td>Active breach, ransomware, data exfiltration, full platform outage</td><td>Ransomware; mass credential compromise; total platform outage</td><td><strong style="color:var(--accent)">15 minutes</strong></td><td>Group CIO · Board · Regulators (72h)</td></tr>
+<tr><td><span class="b br">P2 — High</span></td><td>Significant event with confirmed or likely business impact</td><td>Targeted phishing success; admin account compromise</td><td><strong style="color:var(--accent)">1 hour</strong></td><td>Group CIO · Head of Security · Legal</td></tr>
+<tr><td><span class="b ba">P3 — Moderate</span></td><td>Security event with potential impact if unaddressed. No confirmed breach.</td><td>Malware detection; unusual privileged access</td><td><strong>4 hours</strong></td><td>Head of Security · IT Risk Lead · OpCo IT Mgr</td></tr>
+<tr><td><span class="b bk">P4 — Low</span></td><td>Low-impact event. Business continuity not affected. BAU.</td><td>Spam campaigns; isolated endpoint infection</td><td><strong>24 hours</strong></td><td>OpCo IT Manager · Head of Security (log)</td></tr>
+</tbody></table></div>
+<div class="g2">
+<div class="card"><div class="card-t">MAJOR INCIDENT WORKFLOW (P1/P2)</div>
+<div class="tl">
+<div class="tli"><h4>Detection &amp; Triage</h4><p>SIEM alert / user report → Sentinel alert → On-call analyst triages within 15 mins → Severity classification assigned</p></div>
+<div class="tli"><h4>Declare &amp; Mobilise</h4><p>Head of Security declares incident → IT Risk Lead activated → Incident bridge call opened → Roles assigned (Incident Commander, Technical Lead, Comms Lead)</p></div>
+<div class="tli"><h4>Contain &amp; Investigate</h4><p>Isolate affected systems → Preserve evidence (do not wipe) → Identify attack vector → Contain lateral movement → Engage forensics if required</p></div>
+<div class="tli"><h4>Eradicate &amp; Recover</h4><p>Remove threat actor / malware → Patch / remediate → Restore from clean backups → Validate restoration → Phased service recovery</p></div>
+<div class="tli"><h4>Post-Incident Review</h4><p>PIR within 5 business days → Root cause analysis → Risk register updated → Board/Audit Committee notified → Remediation tracked</p></div>
+</div></div>
+<div class="card"><div class="card-t">REGULATORY NOTIFICATION TIMELINES</div>
+<table><thead><tr><th>Jurisdiction</th><th>Regulation</th><th>Notification Window</th></tr></thead><tbody>
+<tr><td>🇿🇦 South Africa</td><td>POPIA</td><td>Reasonable time — practically 72h</td></tr>
+<tr><td>🇳🇬 Nigeria</td><td>NDPR 2019</td><td>72 hours of becoming aware</td></tr>
+<tr><td>🇰🇪 Kenya</td><td>Data Protection Act 2019</td><td>Without undue delay (72h norm)</td></tr>
+<tr><td>🇬🇭 Ghana</td><td>Data Protection Act 2012</td><td>Not later than 72 hours</td></tr>
+<tr><td>🇧🇼 Botswana</td><td>DPA 2018</td><td>Within 48 hours</td></tr>
+<tr><td>🇳🇦 Namibia</td><td>Draft DPA (pending)</td><td>Monitor — align to 72h best practice</td></tr>
+</tbody></table>
+<div class="card-t" style="margin-top:1rem">CRISIS COMMUNICATIONS PROTOCOL</div>
+<div class="g3" style="gap:.5rem">
+<div style="padding:.65rem;background:var(--paper);border:1px solid var(--border);border-radius:var(--rl2)"><div style="font-size:9px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Internal</div><ul style="list-style:none;font-size:11px;color:var(--ink2)"><li style="padding:2px 0">→ IT Risk Lead owns comms</li><li style="padding:2px 0">→ Hourly updates during P1</li><li style="padding:2px 0">→ Dedicated Teams channel</li><li style="padding:2px 0">→ No informal messaging</li></ul></div>
+<div style="padding:.65rem;background:var(--paper);border:1px solid var(--border);border-radius:var(--rl2)"><div style="font-size:9px;font-weight:600;color:var(--amber);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Clients</div><ul style="list-style:none;font-size:11px;color:var(--ink2)"><li style="padding:2px 0">→ Group CIO approves all</li><li style="padding:2px 0">→ Legal review required</li><li style="padding:2px 0">→ Do not over-disclose</li><li style="padding:2px 0">→ Written report within 5 days</li></ul></div>
+<div style="padding:.65rem;background:var(--paper);border:1px solid var(--border);border-radius:var(--rl2)"><div style="font-size:9px;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Media</div><ul style="list-style:none;font-size:11px;color:var(--ink2)"><li style="padding:2px 0">→ No comment without CEO + Legal</li><li style="padding:2px 0">→ All media routed to Comms</li><li style="padding:2px 0">→ IT staff do not speak to media</li><li style="padding:2px 0">→ Social monitoring activated</li></ul></div>
+</div></div></div>
+</section>
+
+<!-- S13: FINANCIAL GOVERNANCE -->
+<section id="s13" class="sec">
+<div class="eyebrow">13 · Technology Financial Governance</div>
+<h1>IT Financial Governance Model</h1>
+<p class="subtitle">How AFT Group's R14M annual IT budget is allocated, tracked, and optimised. Provides the CFO and Board with visibility of Run vs Change spend, cloud FinOps, and cost accountability across all OpCos.</p>
+<div class="g6" style="margin-bottom:1rem">
+<div class="mc"><div class="mc-l">Total IT Budget</div><div class="mc-v">R14M</div></div>
+<div class="mc warn"><div class="mc-l">Run the Business</div><div class="mc-v">68%</div><div class="mc-s">R9.52M</div></div>
+<div class="mc good"><div class="mc-l">Change the Business</div><div class="mc-v">32%</div><div class="mc-s">R4.48M</div></div>
+<div class="mc"><div class="mc-l">Cloud Spend</div><div class="mc-v">R4.5M</div><div class="mc-s">32% of total IT</div></div>
+<div class="mc good"><div class="mc-l">Savings Identified</div><div class="mc-v">R1.04M</div></div>
+</div>
+<div class="g2">
+<div class="card"><div class="card-t">RUN vs CHANGE SPEND</div>
+<div class="chart-wrap" style="height:180px"><canvas id="runChangeChart"></canvas></div>
+<div style="margin-top:.65rem;padding:.65rem;background:var(--paper);border-radius:var(--rl2);border:1px solid var(--border)">
+<div style="font-size:10px;font-weight:500;color:var(--blue);margin-bottom:4px">Run the Business — R9.52M (68%)</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11px;color:var(--ink2)"><div>Infrastructure &amp; hosting: R3.2M</div><div>Licensing (M365): R1.8M</div><div>Network &amp; comms: R1.2M</div><div>IT support &amp; ops: R1.6M</div><div>Security operations: R0.92M</div><div>Managed services: R0.8M</div></div>
+</div>
+<div style="margin-top:.5rem;padding:.65rem;background:var(--paper);border-radius:var(--rl2);border:1px solid var(--border)">
+<div style="font-size:10px;font-weight:500;color:var(--green);margin-bottom:4px">Change the Business — R4.48M (32%)</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11px;color:var(--ink2)"><div>Security uplift: R1.2M</div><div>Cloud migration (NG/KE): R1.0M</div><div>SIEM expansion: R0.6M</div><div>IAM / MFA rollout: R0.4M</div><div>DR modernisation: R0.5M</div><div>Staff development: R0.28M</div></div>
+</div></div>
+<div class="card"><div class="card-t">CapEx vs OpEx SPLIT</div>
+<div class="chart-wrap" style="height:180px"><canvas id="capexChart"></canvas></div>
+<div style="margin-top:.65rem;padding:.65rem;background:var(--paper);border-radius:var(--rl2);border:1px solid var(--border);font-size:11.5px;color:var(--ink2);line-height:1.5">AFT Group is deliberately shifting from CapEx-heavy on-premises to OpEx-based cloud consumption. As Nigeria and Kenya data centres migrate to Azure, CapEx will reduce from 28% to a target of 12% by FY2027 — improving budget flexibility.</div>
+</div></div>
+<div class="card"><div class="card-t">CLOUD FinOps MODEL — THREE PILLARS</div>
+<div class="g3">
+<div style="padding:.75rem;background:var(--paper);border:1px solid var(--border);border-radius:var(--rl2);border-top:3px solid var(--accent)"><div style="font-size:10px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem">Inform</div><p style="font-size:12px;color:var(--ink2);line-height:1.5;margin-bottom:.4rem">Make cloud spend visible to every stakeholder who can influence it. Real-time dashboards. Cost by OpCo, service, and project tag.</p><div class="chips"><span class="chip">Azure Cost Management</span><span class="chip">Power BI dashboard</span><span class="chip">Weekly anomaly alerts</span></div></div>
+<div style="padding:.75rem;background:var(--paper);border:1px solid var(--border);border-radius:var(--rl2);border-top:3px solid var(--amber)"><div style="font-size:10px;font-weight:600;color:var(--amber);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem">Optimise</div><p style="font-size:12px;color:var(--ink2);line-height:1.5;margin-bottom:.4rem">Right-size resources monthly. Reserved instances for stable workloads. Azure Advisor recommendations reviewed weekly.</p><div class="chips"><span class="chip">Reserved instances</span><span class="chip">Auto-shutdown dev/test</span><span class="chip">Orphaned resource cleanup</span></div></div>
+<div style="padding:.75rem;background:var(--paper);border:1px solid var(--border);border-radius:var(--rl2);border-top:3px solid var(--green)"><div style="font-size:10px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem">Operate</div><p style="font-size:12px;color:var(--ink2);line-height:1.5;margin-bottom:.4rem">Embed FinOps into IT operating rhythm. Monthly cloud cost review. Savings reported to CFO quarterly.</p><div class="chips"><span class="chip">Monthly FinOps review</span><span class="chip">Quarterly CFO report</span><span class="chip">Annual budget cycle input</span></div></div>
+</div></div>
+<div class="card"><div class="card-t">VENDOR RENEWAL CALENDAR</div>
+<table><thead><tr><th>Vendor</th><th>Service</th><th>Value/yr</th><th>Renewal</th><th>Action</th></tr></thead><tbody>
+<tr><td><strong>Microsoft</strong></td><td>M365 E5 (HQ)</td><td>R1.2M</td><td>Jan 2026</td><td><span class="b ba">Renegotiate</span></td></tr>
+<tr><td><strong>Microsoft</strong></td><td>Azure EA Agreement</td><td>R2.8M</td><td>Apr 2026</td><td><span class="b bb">Review RI mix</span></td></tr>
+<tr><td><strong>Fortinet</strong></td><td>FortiGate + FortiManager</td><td>R480K</td><td>Jul 2025</td><td><span class="b bg">Renew — good value</span></td></tr>
+<tr><td><strong>Veeam</strong></td><td>Backup &amp; Replication</td><td>R320K</td><td>Sep 2025</td><td><span class="b bg">Renew</span></td></tr>
+<tr><td><strong>ISP — SA</strong></td><td>MPLS links</td><td>R640K</td><td>Nov 2025</td><td><span class="b ba">Market-test</span></td></tr>
+<tr><td><strong>CSP Partner</strong></td><td>Azure managed services</td><td>R900K</td><td>Jun 2025</td><td><span class="b br">PIP — replace risk</span></td></tr>
+</tbody></table></div>
+</section>
+
+<!-- S14: BOARD RISK PACK -->
+<section id="s14" class="sec">
+<div class="eyebrow">14 · Quarterly Board Technology Risk Pack</div>
+<h1>Board Technology Risk Report</h1>
+<p class="subtitle">AFT Group Holdings · Board Risk Committee · Q2 FY2025 · <strong>Classification: Board Confidential</strong></p>
+<div class="card dark">
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:1.25rem;align-items:center">
+<div><div style="font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:.5rem">Executive Summary</div>
+<p style="font-size:13px;color:rgba(255,255,255,.88);line-height:1.75;font-style:italic">"AFT Group's technology risk posture remains elevated. The Board is asked to note four areas of material exposure, endorse the proposed investment to close critical gaps, and satisfy itself that management has adequate governance in place to prevent recurrence of repeat audit findings."</p></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+<div style="text-align:center;padding:.65rem;background:rgba(255,255,255,.07);border-radius:var(--rl2)"><div style="font-size:22px;font-weight:700;color:#e8512e">HIGH</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:2px">Overall rating</div></div>
+<div style="text-align:center;padding:.65rem;background:rgba(255,255,255,.07);border-radius:var(--rl2)"><div style="font-size:22px;font-weight:700;color:#e67e22">4</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:2px">Appetite breaches</div></div>
+<div style="text-align:center;padding:.65rem;background:rgba(255,255,255,.07);border-radius:var(--rl2)"><div style="font-size:22px;font-weight:700;color:#c0392b">3</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:2px">Repeat findings</div></div>
+<div style="text-align:center;padding:.65rem;background:rgba(255,255,255,.07);border-radius:var(--rl2)"><div style="font-size:22px;font-weight:700;color:#27ae60">R1.04M</div><div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:2px">Savings identified</div></div>
+</div></div></div>
+<div class="card"><div class="card-t" style="color:var(--accent);font-weight:600">SECTION 1 — MATERIAL EXPOSURE</div>
+<div class="g2">
+<div class="be be-r"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><strong>Cyber Exposure</strong><span class="b br">Critical</span></div><p style="font-size:12px;color:var(--ink2);line-height:1.6">The group lacks unified threat detection in three of four operating companies. A breach in Nigeria, Kenya, or Southern Africa would not be detected in real time. This is a material and current exposure.<br><br><strong style="font-size:11px">Business risk:</strong> <span style="font-size:11px">Regulatory fine · Client notification · Revenue loss · Reputational damage</span><br><strong style="font-size:11px">To close:</strong> <span style="font-size:11px">R600K · Q3 FY2025</span></p></div>
+<div class="be be-r"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><strong>Operational Continuity</strong><span class="b br">Critical</span></div><p style="font-size:12px;color:var(--ink2);line-height:1.6">DR for Nigeria and Kenya has not been validated in over 18 months. An unplanned failure has no confirmed recovery path for 25,000 daily field users.<br><br><strong style="font-size:11px">Business risk:</strong> <span style="font-size:11px">Client contract breach · FMCG revenue loss · SLA penalties</span><br><strong style="font-size:11px">Remedy:</strong> <span style="font-size:11px">DR test scheduled Q2 FY2025</span></p></div>
+<div class="be be-a"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><strong>Regulatory Liability</strong><span class="b ba">High</span></div><p style="font-size:12px;color:var(--ink2);line-height:1.6">Three of four OpCos have control gaps that would constitute reportable compliance failures under POPIA, NDPR, and Kenya's DPA in the event of a breach.<br><br><strong style="font-size:11px">Business risk:</strong> <span style="font-size:11px">Regulatory sanction · Director liability · Client trust erosion</span><br><strong style="font-size:11px">Remedy:</strong> <span style="font-size:11px">IAM and SIEM close the primary gaps</span></p></div>
+<div class="be be-a"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><strong>Audit Governance</strong><span class="b ba">High</span></div><p style="font-size:12px;color:var(--ink2);line-height:1.6">Three high-severity findings remain open entering a third consecutive audit cycle. Management has now established a structured remediation process with owner accountability.<br><br><strong style="font-size:11px">Business risk:</strong> <span style="font-size:11px">External audit qualification · Governance perception</span><br><strong style="font-size:11px">Status:</strong> <span style="font-size:11px">Formal tracker active · Q3 closure target</span></p></div>
+</div></div>
+<div class="g2">
+<div class="card"><div class="card-t" style="color:var(--accent);font-weight:600">SECTION 2 — RISK POSTURE &amp; TREND</div>
+<table><thead><tr><th>Risk</th><th>Q1</th><th>Q2</th><th>Direction</th></tr></thead><tbody>
+<tr><td>Cyber / SIEM blind spot</td><td><span class="b br">Critical</span></td><td><span class="b br">Critical</span></td><td style="color:var(--amber)">→ Funding pending</td></tr>
+<tr><td>MFA coverage gap</td><td><span class="b br">Critical</span></td><td><span class="b br">Critical</span></td><td style="color:var(--green)">↓ Improving</td></tr>
+<tr><td>DR not validated (WA/EA)</td><td><span class="b br">Critical</span></td><td><span class="b ba">High</span></td><td style="color:var(--green)">↓↓ Test imminent</td></tr>
+<tr><td>IAM governance gaps</td><td><span class="b br">Critical</span></td><td><span class="b ba">High</span></td><td style="color:var(--green)">↓ Framework live</td></tr>
+<tr><td>Legacy infra (NG/KE)</td><td><span class="b ba">High</span></td><td><span class="b ba">High</span></td><td style="color:var(--amber)">→ Roadmap drafted</td></tr>
+<tr><td>AI tool adoption (new risk)</td><td><span class="b bk">Not tracked</span></td><td><span class="b ba">Medium</span></td><td style="color:var(--accent)">↑ Emerging</td></tr>
+</tbody></table>
+<div class="inf inf-g">2 of 4 critical risks downgraded this quarter. Board decision on SIEM funding is the key dependency for further improvement.</div>
+</div>
+<div class="card"><div class="card-t" style="color:var(--accent);font-weight:600">SECTION 3 — KEY METRICS</div>
+<div class="pl"><span>MFA Coverage (Q1: 51%)</span><span style="color:var(--green)">58% ↑</span></div><div class="pb"><div class="pf pa" style="width:58%"></div></div>
+<div class="pl" style="margin-top:.5rem"><span>DR Test Success (Q1: 25%)</span><span style="color:var(--green)">40% ↑</span></div><div class="pb"><div class="pf pr" style="width:40%"></div></div>
+<div class="pl" style="margin-top:.5rem"><span>Backup Success (Q1: 83%)</span><span style="color:var(--green)">87% ↑</span></div><div class="pb"><div class="pf pa" style="width:87%"></div></div>
+<div class="pl" style="margin-top:.5rem"><span>Critical Vulns Resolved YTD</span><span>78/320</span></div><div class="pb"><div class="pf pbl" style="width:24%"></div></div>
+<div class="pl" style="margin-top:.5rem"><span>Audit Findings Closed YTD</span><span>6/15</span></div><div class="pb"><div class="pf pg" style="width:40%"></div></div>
+<div style="margin-top:.75rem;padding:.65rem;background:var(--paper);border-radius:var(--rl2);border:1px solid var(--border);font-size:11.5px;color:var(--ink2);line-height:1.5"><strong>Notable:</strong> No P1 Critical incidents in Q2. Mean time to resolve improved from 22h to 18h. Budget tracking within 5% tolerance.</div>
+</div></div>
+<div class="card"><div class="card-t" style="color:var(--accent);font-weight:600">SECTION 4 — INVESTMENT ASK (BOARD ENDORSEMENT REQUIRED)</div>
+<div class="g2">
+<table><thead><tr><th>Investment</th><th>Amount</th><th>Risk Closed</th></tr></thead><tbody>
+<tr><td>Sentinel — all OpCos</td><td>R600K</td><td>R01 — SIEM blind spot</td></tr>
+<tr><td>Azure reserved instances</td><td>R1.8M commitment</td><td>Saves R380K/yr from year 1</td></tr>
+<tr><td>NG/KE cloud migration</td><td>R1.0M</td><td>R05 — legacy infrastructure</td></tr>
+<tr><td>DR programme modernisation</td><td>R500K</td><td>R03 — DR readiness</td></tr>
+<tr style="font-weight:600"><td>Total</td><td>R3.9M</td><td>4 of top 5 risks resolved</td></tr>
+</tbody></table>
+<div style="display:flex;flex-direction:column;gap:.5rem">
+<div style="padding:.65rem;background:var(--gl);border-radius:var(--rl2);border:1px solid #b3dfc8;font-size:11.5px;color:var(--green)">R1.04M in annualised savings identified and in execution. R3.9M investment plan delivers full realisation by FY2026 end.</div>
+<div style="padding:.65rem;background:var(--bl);border-radius:var(--rl2);border:1px solid #b8d4f5;font-size:11.5px;color:var(--blue)">ROI: R1.04M/yr savings on R3.9M investment = payback within 3.75 years, before risk reduction value is considered.</div>
+</div></div></div>
+<div class="card dark"><div style="font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:.65rem">SECTION 5 — BOARD ACTIONS REQUIRED</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-bottom:.65rem">
+<div class="ba-card" style="border-left:3px solid #e8512e"><div style="font-size:9px;color:#e8512e;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Decision</div><p style="font-size:12px;color:white;line-height:1.5">Endorse the R3.9M technology investment plan to close the four critical risk gaps identified in this report.</p></div>
+<div class="ba-card" style="border-left:3px solid #e67e22"><div style="font-size:9px;color:#e67e22;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Direction</div><p style="font-size:12px;color:white;line-height:1.5">Direct management to close all three repeat high-severity audit findings before the Q3 Board Risk Committee.</p></div>
+<div class="ba-card" style="border-left:3px solid #3498db"><div style="font-size:9px;color:#3498db;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Note</div><p style="font-size:12px;color:white;line-height:1.5">Note and accept the Q2 technology risk report and the overall HIGH risk rating as accurate reflection of current exposure.</p></div>
+<div class="ba-card" style="border-left:3px solid #27ae60"><div style="font-size:9px;color:#27ae60;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Satisfy</div><p style="font-size:12px;color:white;line-height:1.5">Satisfy itself that regulatory notification protocols (POPIA, NDPR, Kenya DPA) are understood and tested at EXCO level.</p></div>
+</div>
+<div style="display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,.25);padding-top:.6rem;border-top:1px solid rgba(255,255,255,.07)">
+<span>Prepared: Group IT Risk &amp; Technical Lead · AFT Group Holdings</span>
+<span>Approved: Group CIO · Next pack: August 2025</span>
+</div></div>
+</section>
+<!-- S15: GOVERNANCE ARCHITECTURE -->
+<section id="s15" class="sec">
+<div class="eyebrow">15 · Governance Architecture</div>
+<h1>Group IT Governance Architecture</h1>
+<p class="subtitle">Five governance layers — from Board to operational team — each with defined mandates, cadences, and accountability. The institutional framework through which AFT Group exercises technology oversight.</p>
+
+<div class="card">
+<div class="card-t">CANONICAL OPERATING MODEL — REPORTING LINES &amp; GOVERNANCE FLOW</div>
+<svg viewBox="0 0 860 560" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+<defs>
+  <marker id="a1" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#b5391c"/></marker>
+  <marker id="a2" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#d4d0c8"/></marker>
+  <marker id="a3" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#1a4a8a"/></marker>
+</defs>
+<!-- Layer bands -->
+<rect x="18" y="14" width="824" height="64" rx="5" fill="#0f0f0f" opacity="0.04"/>
+<rect x="18" y="88" width="824" height="60" rx="5" fill="#8a4f00" opacity="0.04"/>
+<rect x="18" y="158" width="824" height="100" rx="5" fill="#1a4a8a" opacity="0.04"/>
+<rect x="18" y="268" width="824" height="96" rx="5" fill="#1a6640" opacity="0.04"/>
+<rect x="18" y="374" width="824" height="74" rx="5" fill="#787878" opacity="0.03"/>
+<!-- Layer labels -->
+<text x="28" y="54" font-size="8" fill="#0f0f0f" opacity="0.3" font-weight="600" letter-spacing="1.2">BOARD</text>
+<text x="28" y="124" font-size="8" fill="#8a4f00" opacity="0.5" font-weight="600" letter-spacing="1.2">EXECUTIVE</text>
+<text x="28" y="216" font-size="8" fill="#1a4a8a" opacity="0.5" font-weight="600" letter-spacing="1.2">GROUP IT</text>
+<text x="28" y="315" font-size="8" fill="#1a6640" opacity="0.5" font-weight="600" letter-spacing="1.2">SHARED SERVICES</text>
+<text x="28" y="415" font-size="8" fill="#787878" opacity="0.5" font-weight="600" letter-spacing="1.2">OpCo IT</text>
+<!-- BOARD LAYER -->
+<rect x="270" y="22" width="165" height="48" rx="4" fill="#0f0f0f"/>
+<text x="352" y="43" font-size="10.5" fill="white" text-anchor="middle" font-weight="500">Board Risk Committee</text>
+<text x="352" y="58" font-size="8.5" fill="rgba(255,255,255,0.45)" text-anchor="middle">Quarterly · Strategic oversight</text>
+<rect x="465" y="22" width="145" height="48" rx="4" fill="#0f0f0f"/>
+<text x="537" y="43" font-size="10.5" fill="white" text-anchor="middle" font-weight="500">Audit Committee</text>
+<text x="537" y="58" font-size="8.5" fill="rgba(255,255,255,0.45)" text-anchor="middle">Quarterly · Assurance</text>
+<!-- EXEC LAYER -->
+<rect x="160" y="96" width="170" height="44" rx="4" fill="#8a4f00" opacity="0.15" stroke="#8a4f00" stroke-width="1.5"/>
+<text x="245" y="115" font-size="10.5" fill="#5a3000" text-anchor="middle" font-weight="500">EXCO / CEO</text>
+<text x="245" y="130" font-size="8.5" fill="#8a4f00" text-anchor="middle">Monthly · Business direction</text>
+<rect x="360" y="96" width="195" height="44" rx="4" fill="#8a4f00" opacity="0.12" stroke="#8a4f00" stroke-width="1.5"/>
+<text x="457" y="115" font-size="10.5" fill="#5a3000" text-anchor="middle" font-weight="500">Exec Technology Steering</text>
+<text x="457" y="130" font-size="8.5" fill="#8a4f00" text-anchor="middle">Monthly · Portfolio decisions</text>
+<!-- GROUP IT LAYER -->
+<rect x="55" y="168" width="140" height="44" rx="4" fill="#b5391c"/>
+<text x="125" y="187" font-size="10.5" fill="white" text-anchor="middle" font-weight="500">Group CIO</text>
+<text x="125" y="202" font-size="8.5" fill="rgba(255,255,255,0.65)" text-anchor="middle">Strategy · Budget · Governance</text>
+<rect x="215" y="168" width="148" height="44" rx="4" fill="#1a4a8a" opacity="0.85"/>
+<text x="289" y="187" font-size="10.5" fill="white" text-anchor="middle" font-weight="500">IT Risk &amp; Tech Lead</text>
+<text x="289" y="202" font-size="8.5" fill="rgba(255,255,255,0.65)" text-anchor="middle">Standards · Risk · ARB Chair</text>
+<rect x="375" y="168" width="128" height="44" rx="4" fill="#1a4a8a" opacity="0.75"/>
+<text x="439" y="187" font-size="10.5" fill="white" text-anchor="middle" font-weight="500">Head of Security</text>
+<text x="439" y="202" font-size="8.5" fill="rgba(255,255,255,0.65)" text-anchor="middle">SIEM · SOC · Incidents</text>
+<rect x="515" y="168" width="118" height="44" rx="4" fill="#1a4a8a" opacity="0.65"/>
+<text x="574" y="187" font-size="10.5" fill="white" text-anchor="middle" font-weight="500">Cloud Architect</text>
+<text x="574" y="202" font-size="8.5" fill="rgba(255,255,255,0.65)" text-anchor="middle">Azure · ARB · Standards</text>
+<rect x="645" y="168" width="115" height="44" rx="4" fill="#1a4a8a" opacity="0.55"/>
+<text x="702" y="187" font-size="10.5" fill="white" text-anchor="middle" font-weight="500">Finance Interface</text>
+<text x="702" y="202" font-size="8.5" fill="rgba(255,255,255,0.65)" text-anchor="middle">FinOps · Budget · CFO</text>
+<!-- ARB dashed box -->
+<rect x="215" y="220" width="288" height="28" rx="3" fill="none" stroke="#b5391c" stroke-width="1.2" stroke-dasharray="5,3"/>
+<text x="359" y="238" font-size="9" fill="#b5391c" text-anchor="middle" font-weight="500">Architecture Review Board · Bi-weekly · Chaired by IT Risk Lead</text>
+<!-- SHARED SERVICES LAYER -->
+<rect x="28" y="276" width="100" height="40" rx="3" fill="white" stroke="#d4d0c8"/>
+<text x="78" y="293" font-size="9.5" fill="#1a6640" text-anchor="middle" font-weight="500">Security Ops</text>
+<text x="78" y="307" font-size="8.5" fill="#787878" text-anchor="middle">Sentinel · SOC</text>
+<rect x="138" y="276" width="100" height="40" rx="3" fill="white" stroke="#d4d0c8"/>
+<text x="188" y="293" font-size="9.5" fill="#1a6640" text-anchor="middle" font-weight="500">Vendor Mgmt</text>
+<text x="188" y="307" font-size="8.5" fill="#787878" text-anchor="middle">Contracts · Score</text>
+<rect x="248" y="276" width="100" height="40" rx="3" fill="white" stroke="#d4d0c8"/>
+<text x="298" y="293" font-size="9.5" fill="#1a6640" text-anchor="middle" font-weight="500">Service Mgmt</text>
+<text x="298" y="307" font-size="8.5" fill="#787878" text-anchor="middle">ITSM · Incidents</text>
+<rect x="358" y="276" width="100" height="40" rx="3" fill="white" stroke="#d4d0c8"/>
+<text x="408" y="293" font-size="9.5" fill="#1a6640" text-anchor="middle" font-weight="500">Internal Audit</text>
+<text x="408" y="307" font-size="8.5" fill="#787878" text-anchor="middle">Findings · Assurance</text>
+<rect x="468" y="276" width="100" height="40" rx="3" fill="white" stroke="#d4d0c8"/>
+<text x="518" y="293" font-size="9.5" fill="#1a6640" text-anchor="middle" font-weight="500">HR Interface</text>
+<text x="518" y="307" font-size="8.5" fill="#787878" text-anchor="middle">JML · Compliance</text>
+<rect x="578" y="276" width="100" height="40" rx="3" fill="white" stroke="#d4d0c8"/>
+<text x="628" y="293" font-size="9.5" fill="#1a6640" text-anchor="middle" font-weight="500">PMO Interface</text>
+<text x="628" y="307" font-size="8.5" fill="#787878" text-anchor="middle">Projects · ARB intake</text>
+<rect x="688" y="276" width="82" height="40" rx="3" fill="white" stroke="#d4d0c8"/>
+<text x="729" y="293" font-size="9.5" fill="#1a6640" text-anchor="middle" font-weight="500">FinOps</text>
+<text x="729" y="307" font-size="8.5" fill="#787878" text-anchor="middle">Cloud · Budget</text>
+<!-- OpCo LAYER -->
+<rect x="50" y="382" width="148" height="46" rx="3" fill="white" stroke="#d4d0c8" stroke-width="1.5"/>
+<text x="124" y="402" font-size="10" fill="#3a3a3a" text-anchor="middle" font-weight="500">AFT South Africa IT</text>
+<text x="124" y="416" font-size="8.5" fill="#787878" text-anchor="middle">Most mature · 250 staff</text>
+<rect x="210" y="382" width="148" height="46" rx="3" fill="white" stroke="#d4d0c8" stroke-width="1.5"/>
+<text x="284" y="402" font-size="10" fill="#3a3a3a" text-anchor="middle" font-weight="500">AFT West Africa IT</text>
+<text x="284" y="416" font-size="8.5" fill="#787878" text-anchor="middle">Nigeria + Ghana · Maturing</text>
+<rect x="370" y="382" width="148" height="46" rx="3" fill="white" stroke="#d4d0c8" stroke-width="1.5"/>
+<text x="444" y="402" font-size="10" fill="#3a3a3a" text-anchor="middle" font-weight="500">AFT East Africa IT</text>
+<text x="444" y="416" font-size="8.5" fill="#787878" text-anchor="middle">Kenya · Developing</text>
+<rect x="530" y="382" width="155" height="46" rx="3" fill="white" stroke="#d4d0c8" stroke-width="1.5"/>
+<text x="607" y="402" font-size="10" fill="#3a3a3a" text-anchor="middle" font-weight="500">AFT Southern Africa IT</text>
+<text x="607" y="416" font-size="8.5" fill="#787878" text-anchor="middle">Botswana + Namibia</text>
+<!-- Regional IT Governance Council -->
+<rect x="50" y="438" width="635" height="20" rx="3" fill="none" stroke="#1a4a8a" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="367" y="452" font-size="8.5" fill="#1a4a8a" text-anchor="middle">Regional IT Governance Councils · Monthly · Chaired by Group IT Risk Lead · All 4 OpCo IT Managers attend</text>
+<!-- Reporting Lines -->
+<line x1="352" y1="70" x2="352" y2="96" stroke="#b5391c" stroke-width="1.5" marker-end="url(#a1)"/>
+<line x1="457" y1="70" x2="457" y2="96" stroke="#b5391c" stroke-width="1.5" marker-end="url(#a1)"/>
+<line x1="245" y1="140" x2="245" y2="168" stroke="#b5391c" stroke-width="1.5" marker-end="url(#a1)"/>
+<line x1="457" y1="140" x2="457" y2="168" stroke="#8a4f00" stroke-width="1.5" marker-end="url(#a1)"/>
+<!-- Group IT to Shared Services -->
+<line x1="289" y1="212" x2="289" y2="276" stroke="#d4d0c8" stroke-width="1.2" marker-end="url(#a2)"/>
+<!-- Shared Services to OpCo -->
+<line x1="124" y1="316" x2="124" y2="382" stroke="#d4d0c8" stroke-width="1.1" marker-end="url(#a2)"/>
+<line x1="284" y1="316" x2="284" y2="382" stroke="#d4d0c8" stroke-width="1.1" marker-end="url(#a2)"/>
+<line x1="444" y1="316" x2="444" y2="382" stroke="#d4d0c8" stroke-width="1.1" marker-end="url(#a2)"/>
+<line x1="607" y1="316" x2="607" y2="382" stroke="#d4d0c8" stroke-width="1.1" marker-end="url(#a2)"/>
+<!-- Legend -->
+<rect x="26" y="472" width="195" height="64" rx="3" fill="white" stroke="#e2dfd7"/>
+<text x="38" y="488" font-size="8.5" fill="#787878" font-weight="600">LEGEND</text>
+<line x1="38" y1="500" x2="66" y2="500" stroke="#b5391c" stroke-width="1.5" marker-end="url(#a1)"/>
+<text x="72" y="504" font-size="8.5" fill="#3a3a3a">Reporting / accountability line</text>
+<line x1="38" y1="516" x2="66" y2="516" stroke="#d4d0c8" stroke-width="1.5" marker-end="url(#a2)"/>
+<text x="72" y="520" font-size="8.5" fill="#3a3a3a">Governance / service flow</text>
+<rect x="38" y="526" width="18" height="7" rx="2" fill="none" stroke="#b5391c" stroke-dasharray="3,2"/>
+<text x="62" y="533" font-size="8.5" fill="#3a3a3a">Committee / governance forum</text>
+</svg>
+</div>
+
+<div class="card">
+<div class="card-t">GOVERNANCE COMMITTEE STRUCTURE — FIVE LAYERS</div>
+<div style="overflow-x:auto">
+<table><thead><tr><th>Committee / Forum</th><th>Layer</th><th>Chair</th><th>Cadence</th><th>Mandate</th><th>Reports To</th></tr></thead><tbody>
+<tr><td><strong>Board Risk Committee</strong></td><td><span class="b br">Board</span></td><td>Board Chair / NED</td><td>Quarterly</td><td>Approve risk appetite; receive technology risk pack; oversee major incidents; endorse strategic investment</td><td>Full Board</td></tr>
+<tr><td><strong>Audit Committee</strong></td><td><span class="b br">Board</span></td><td>NED (independent)</td><td>Quarterly</td><td>Oversee audit findings; assess control effectiveness; review repeat findings; provide assurance to Board</td><td>Full Board</td></tr>
+<tr><td><strong>Exec Technology Steering</strong></td><td><span class="b ba">Executive</span></td><td>Group CIO</td><td>Monthly</td><td>Prioritise IT investment portfolio; approve major projects; review KPI/KRI trends; resolve ARB escalations</td><td>Board Risk Committee</td></tr>
+<tr><td><strong>Architecture Review Board</strong></td><td><span class="b bb">Group IT</span></td><td>IT Risk &amp; Tech Lead</td><td>Bi-weekly</td><td>Approve significant technology decisions; enforce standards; govern new platform adoption; track post-implementation</td><td>Exec Tech Steering</td></tr>
+<tr><td><strong>Operational Risk Forum</strong></td><td><span class="b bb">Group IT</span></td><td>IT Risk &amp; Tech Lead</td><td>Monthly</td><td>Review group risk register; track remediation; surface emerging risks; review incidents; update risk scores</td><td>Exec Tech Steering</td></tr>
+<tr><td><strong>Regional IT Governance Councils</strong></td><td><span class="b bg">Operational</span></td><td>Group IT Risk Lead</td><td>Monthly</td><td>Standards compliance; local risk escalation; DR schedule co-ordination; audit finding updates; local KPI review</td><td>Operational Risk Forum</td></tr>
+<tr><td><strong>Vendor Governance Board</strong></td><td><span class="b bg">Operational</span></td><td>IT Risk &amp; Tech Lead</td><td>Quarterly</td><td>Tier 1 vendor scorecard reviews; contract renewals; PIP decisions; consolidation strategy; cost vs value review</td><td>Exec Tech Steering</td></tr>
+</tbody></table></div></div>
+
+<div class="card">
+<div class="card-t">ANNUAL GOVERNANCE CADENCE CALENDAR</div>
+<div style="overflow-x:auto">
+<table class="cal"><thead><tr><th style="text-align:left;min-width:160px">Activity</th><th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>May</th><th>Jun</th><th>Jul</th><th>Aug</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dec</th></tr></thead><tbody>
+<tr><td><strong>Board Risk Committee</strong></td><td></td><td></td><td class="c-r"><span class="b br" style="font-size:8px">Q1</span></td><td></td><td></td><td class="c-r"><span class="b br" style="font-size:8px">Q2</span></td><td></td><td></td><td class="c-r"><span class="b br" style="font-size:8px">Q3</span></td><td></td><td></td><td class="c-r"><span class="b br" style="font-size:8px">Q4</span></td></tr>
+<tr><td><strong>Exec Tech Steering</strong></td><td class="c-a">●</td><td class="c-a">●</td><td class="c-a">●</td><td class="c-a">●</td><td class="c-a">●</td><td class="c-a">●</td><td class="c-a">●</td><td class="c-a">●</td><td class="c-a">●</td><td class="c-a">●</td><td class="c-a">●</td><td class="c-a">●</td></tr>
+<tr><td><strong>ARB (bi-weekly)</strong></td><td class="c-b">×2</td><td class="c-b">×2</td><td class="c-b">×2</td><td class="c-b">×2</td><td class="c-b">×2</td><td class="c-b">×2</td><td class="c-b">×2</td><td class="c-b">×2</td><td class="c-b">×2</td><td class="c-b">×2</td><td class="c-b">×2</td><td class="c-b">×2</td></tr>
+<tr><td><strong>Operational Risk Forum</strong></td><td class="c-b">●</td><td class="c-b">●</td><td class="c-b">●</td><td class="c-b">●</td><td class="c-b">●</td><td class="c-b">●</td><td class="c-b">●</td><td class="c-b">●</td><td class="c-b">●</td><td class="c-b">●</td><td class="c-b">●</td><td class="c-b">●</td></tr>
+<tr><td><strong>Regional IT Councils</strong></td><td class="c-g">●</td><td class="c-g">●</td><td class="c-g">●</td><td class="c-g">●</td><td class="c-g">●</td><td class="c-g">●</td><td class="c-g">●</td><td class="c-g">●</td><td class="c-g">●</td><td class="c-g">●</td><td class="c-g">●</td><td class="c-g">●</td></tr>
+<tr><td><strong>DR Tests (OpCo)</strong></td><td></td><td></td><td class="c-g">SA</td><td></td><td class="c-g">WA</td><td class="c-g">EA</td><td></td><td class="c-g">EA</td><td class="c-g">SA-N</td><td></td><td></td><td class="c-g">ALL</td></tr>
+<tr><td><strong>Vendor Governance Board</strong></td><td></td><td></td><td class="c-k">Q1</td><td></td><td></td><td class="c-k">Q2</td><td></td><td></td><td class="c-k">Q3</td><td></td><td></td><td class="c-k">Q4</td></tr>
+<tr><td><strong>Board Risk Pack issued</strong></td><td></td><td></td><td class="c-r" style="font-size:9px">Mar</td><td></td><td></td><td class="c-r" style="font-size:9px">Jun</td><td></td><td></td><td class="c-r" style="font-size:9px">Sep</td><td></td><td></td><td class="c-r" style="font-size:9px">Dec</td></tr>
+</tbody></table></div></div>
+
+<div class="card"><div class="card-t">POLICY HIERARCHY &amp; THREE LINES OF ASSURANCE</div>
+<div class="g2">
+<div>
+<div style="background:var(--ink);color:white;padding:.6rem;border-radius:6px 6px 0 0;text-align:center;font-size:11px;font-weight:500">Group IT Policy Framework</div>
+<div class="ps-item" style="background:var(--al)"><strong>Level 1 — Group Policies</strong><br><span style="color:var(--ink3);font-size:11px">Board-approved. Mandatory across all entities. Non-negotiable. Examples: Information Security Policy, Data Classification, Risk Appetite Statement</span></div>
+<div class="ps-item" style="background:var(--aml)"><strong>Level 2 — Group Standards</strong><br><span style="color:var(--ink3);font-size:11px">CIO-approved. Mandatory. Define minimum technical baseline. Examples: IAM Standard, Network Security Standard, Cloud Architecture Standard</span></div>
+<div class="ps-item" style="background:var(--bl)"><strong>Level 3 — Group Procedures</strong><br><span style="color:var(--ink3);font-size:11px">IT Risk Lead approved. Operational how-to. Examples: JML Procedure, DR Test Procedure, Incident Response Playbook</span></div>
+<div class="ps-item" style="background:var(--paper)"><strong>Level 4 — OpCo Work Instructions</strong><br><span style="color:var(--ink3);font-size:11px">OpCo IT Manager approved. Local implementations of Level 3. Must comply with all levels above. Submitted to Group IT annually.</span></div>
+</div>
+<div>
+<div style="font-size:10px;font-weight:500;color:var(--ink2);margin-bottom:.65rem;text-transform:uppercase;letter-spacing:.06em">Three Lines of Assurance</div>
+<div class="line3 l3g"><h4 style="color:var(--green)">First Line — Management Controls</h4><p>OpCo IT Managers and their teams. Day-to-day controls implementation: JML execution, patch management, backup monitoring, incident first response. Own the risk.</p></div>
+<div class="line3 l3b"><h4 style="color:var(--blue)">Second Line — Risk &amp; Compliance Oversight</h4><p>Group IT Risk Lead + Head of Security. Risk register ownership. Standards monitoring. ARB governance. Policy framework. DR oversight. Challenge the first line.</p></div>
+<div class="line3 l3r"><h4 style="color:var(--accent)">Third Line — Independent Assurance</h4><p>Internal Audit + External Auditors. Independent of management. Findings reported to Audit Committee. Provides Board-level assurance that first and second lines are effective.</p></div>
+</div></div></div>
+</section>
+
+<!-- S16: DECISION INTELLIGENCE -->
+<section id="s16" class="sec">
+<div class="eyebrow">16 · Decision Intelligence</div>
+<h1>Executive Decision Support Dashboard</h1>
+<p class="subtitle">Designed for the Group CIO and Executive Technology Steering Committee. Answers three questions: <strong>What needs attention now?</strong> · <strong>What has changed?</strong> · <strong>What decision is required?</strong></p>
+
+<div class="card" style="border-top:3px solid var(--accent)">
+<div class="card-t">ATTENTION REQUIRED NOW — Q2 FY2025</div>
+<div class="g3">
+<div class="attn attn-r"><div class="attn-top"><span class="attn-eye">Decision Required</span><span class="b br">Critical</span></div><h4>SIEM Expansion Funding</h4><p>R600K Sentinel expansion needs CFO + CIO co-approval. 3 of 4 OpCos remain blind. Every week of delay extends the detection gap.<br><br><strong>Decision needed by: 31 May 2025</strong></p></div>
+<div class="attn attn-r"><div class="attn-top"><span class="attn-eye">Escalation</span><span class="b br">Overdue</span></div><h4>CSP Partner — PIP or Replace</h4><p>Azure managed services partner scored 58/100. Contract renewal: Jun 2025. Replacement shortlist ready. No exec decision on exit strategy.<br><br><strong>Decision: PIP or replace?</strong></p></div>
+<div class="attn attn-a"><div class="attn-top"><span class="attn-eye attn-a">Risk Appetite Breach</span><span class="b ba">High</span></div><h4>MFA Deadline at Risk</h4><p>Q2 MFA mandate approaching. AFT East Africa at 34% — lowest in group. At current pace, EA will miss target by 6 weeks.<br><br><strong>Action: CIO to direct EA IT Manager</strong></p></div>
+</div></div>
+
+<div class="card">
+<div class="card-t">RISK MOVEMENT — WHAT CHANGED THIS QUARTER</div>
+<table><thead><tr><th>Risk</th><th>Category</th><th>Q1 Rating</th><th>Q2 Rating</th><th>Movement</th><th>Velocity</th><th>Driver</th></tr></thead><tbody>
+<tr><td>No group SIEM (R01)</td><td>Security</td><td><span class="b br">Critical</span></td><td><span class="b br">Critical</span></td><td class="ra" style="color:var(--amber)">→</td><td style="font-size:11px;color:var(--amber)">Stable</td><td>Budget not yet approved; Sentinel procurement delayed</td></tr>
+<tr><td>MFA coverage gap (R02)</td><td>Security</td><td><span class="b br">Critical</span></td><td><span class="b br">Critical</span></td><td class="ra" style="color:var(--green)">↓</td><td style="font-size:11px;color:var(--green)">Improving</td><td>SA and SA-N now at 85%+ · EA lagging at 34%</td></tr>
+<tr><td>Untested DR — WA/EA (R03)</td><td>Resilience</td><td><span class="b br">Critical</span></td><td><span class="b ba">High</span></td><td class="ra" style="color:var(--green)">↓↓</td><td style="font-size:11px;color:var(--green)">Fast improving</td><td>WA test scheduled Q2 · AFT SA test passed Q1</td></tr>
+<tr><td>Weak IAM governance (R04)</td><td>Security</td><td><span class="b br">Critical</span></td><td><span class="b ba">High</span></td><td class="ra" style="color:var(--green)">↓</td><td style="font-size:11px;color:var(--green)">Improving</td><td>IAM framework deployed · JML controls live in 2 OpCos</td></tr>
+<tr><td>Legacy infra NG/KE (R05)</td><td>Infrastructure</td><td><span class="b ba">High</span></td><td><span class="b ba">High</span></td><td class="ra" style="color:var(--amber)">→</td><td style="font-size:11px;color:var(--amber)">Stable</td><td>Migration roadmap drafted; not yet funded</td></tr>
+<tr><td><strong style="color:var(--accent)">NEW: AI tool adoption</strong></td><td>Governance</td><td><span class="b bk">Not tracked</span></td><td><span class="b ba">Medium</span></td><td class="ra" style="color:var(--accent)">↑</td><td style="font-size:11px;color:var(--accent)">Emerging</td><td>Field teams using unapproved AI tools with client data. ARB policy gap.</td></tr>
+</tbody></table></div>
+
+<div class="g2">
+<div class="card">
+<div class="card-t">FINDING AGE ANALYSIS</div>
+<div class="chart-wrap"><canvas id="agingChart"></canvas></div>
+<div class="inf inf-r">AF-001 and AF-002 are now 14 months old — repeat findings entering a third audit cycle. Board Audit Committee has flagged for escalation.</div>
+</div>
+<div class="card">
+<div class="card-t">KRI TREND — 4-QUARTER VIEW</div>
+<div class="chart-wrap"><canvas id="kriChart"></canvas></div>
+<div class="legend"><span><span class="ls" style="background:#c0392b"></span>Critical vulns (÷10)</span><span><span class="ls" style="background:#27ae60"></span>MFA coverage %</span><span><span class="ls" style="background:#1a4a8a"></span>DR success %</span></div>
+</div></div>
+
+<div class="card">
+<div class="card-t">RISK APPETITE BREACH STATUS</div>
+<table><thead><tr><th>Risk Domain</th><th>Appetite</th><th>Current Exposure</th><th>Breach?</th><th>Forecast EOY</th></tr></thead><tbody>
+<tr><td>Cyber Security</td><td><span class="b ba">Low tolerance</span></td><td>Critical — 320 vulns; 42% MFA gap; no group SIEM</td><td><span style="color:var(--accent);font-weight:600">✗ Breach</span></td><td><span class="b ba">Partial — depends on SIEM funding</span></td></tr>
+<tr><td>Operational Resilience</td><td><span class="b ba">Low tolerance</span></td><td>High — DR untested in 2 OpCos; 87% backup rate</td><td><span style="color:var(--accent);font-weight:600">✗ Breach</span></td><td><span class="b bg">On track — DR tests scheduled</span></td></tr>
+<tr><td>Financial / IT Spend</td><td><span class="b bb">Moderate</span></td><td>Medium — R1.04M waste; no chargeback model yet</td><td><span style="color:var(--amber);font-weight:600">⚠ Approaching</span></td><td><span class="b bg">FinOps model live Q3</span></td></tr>
+<tr><td>Regulatory Compliance</td><td><span class="b br">Zero tolerance</span></td><td>High — POPIA, NDPR exposure; repeat findings</td><td><span style="color:var(--accent);font-weight:600">✗ Breach</span></td><td><span class="b ba">Partial — IAM reducing exposure</span></td></tr>
+<tr><td>Vendor / Third-party</td><td><span class="b bb">Moderate</span></td><td>Medium — 30+ vendors; CSP partner below threshold</td><td><span style="color:var(--amber);font-weight:600">⚠ Watch</span></td><td><span class="b bg">Vendor tier model improving</span></td></tr>
+</tbody></table></div>
+
+<div class="card" style="border-top:3px solid var(--green)">
+<div class="card-t">TRANSFORMATION VALUE REALISATION — BUSINESS ENABLEMENT OUTCOMES</div>
+<p style="font-size:12.5px;color:var(--ink2);line-height:1.7;margin-bottom:.85rem">Beyond closing risks, the transformation programme is generating measurable business enablement outcomes — reducing friction, accelerating processes, and improving confidence across the enterprise.</p>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:.75rem">
+<div class="vc vc-g"><div class="vc-eye">Onboarding Speed</div><div class="vc-val">−65%</div><p>IT provisioning time reduced from 3 days to under 1 day. JML automation via role templates.</p></div>
+<div class="vc vc-g"><div class="vc-eye">Audit Closure Rate</div><div class="vc-val">+40%</div><p>6 findings closed YTD vs 2 in same period last year. Structured tracker driving accountability.</p></div>
+<div class="vc vc-g"><div class="vc-eye">Vendor Procurement Cycle</div><div class="vc-val">−30%</div><p>Vendor tier model and renewal calendar reduced average procurement cycle from 10 weeks to 7.</p></div>
+<div class="vc vc-b"><div class="vc-eye">Reporting Confidence</div><div class="vc-val">Single view</div><p>Group CIO now has one consolidated risk view across all 4 OpCos — previously 4 separate manual reports.</p></div>
+<div class="vc vc-b"><div class="vc-eye">Regional Standardisation</div><div class="vc-val">1 of 4</div><p>AFT SA certified against Group Technical Standard. WA, EA, SA-N certification in progress. Target: 4/4 by Q1 FY2026.</p></div>
+<div class="vc vc-b"><div class="vc-eye">Cloud Cost Visibility</div><div class="vc-val">100%</div><p>All Azure spend now tagged and visible in real-time Power BI. Previously: no visibility below headline level.</p></div>
+</div>
+<div style="padding:.65rem;background:var(--paper);border-radius:var(--rl2);border:1px solid var(--border);font-size:12px;color:var(--ink2);line-height:1.6"><strong>Strategic Enablement:</strong> The Group IT transformation is not only reducing risk — it is enabling the business to operate faster, onboard clients with confidence, and expand into new African markets on a standardised, secure, and governable technology platform. Target by FY2027: a Group IT function that is a strategic business asset, not just a cost centre.</div>
+</div>
+</section>
+
+</main>
+</div>
+<script>
+(function(){
+  var charts = {};
+  var initialized = {};
+
+  function show(id, el) {
+    document.querySelectorAll('.sec').forEach(function(s){ s.classList.remove('active'); });
+    document.querySelectorAll('.ni').forEach(function(n){ n.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    el.classList.add('active');
+    setTimeout(function(){ initCharts(id); }, 50);
+  }
+  window.show = show;
+
+  Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+  Chart.defaults.font.size = 11;
+  Chart.defaults.color = '#787878';
+
+  function initCharts(id) {
+    if (initialized[id]) return;
+    initialized[id] = true;
+
+    if (id === 's1') {
+      charts.cost = new Chart(document.getElementById('costChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Azure', 'M365', 'SaaS', 'Consulting', 'Hardware', 'Network'],
+          datasets: [
+            { label: 'Current spend (R000)', data: [4500, 980, 420, 1800, 1200, 680], backgroundColor: '#1a4a8a', borderWidth: 0 },
+            { label: 'Potential saving (R000)', data: [380, 210, 160, 290, 0, 0], backgroundColor: '#e8512e', borderWidth: 0 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } },
+          scales: { x: { grid: { display: false } }, y: { grid: { color: '#f0ede6' }, ticks: { callback: function(v){ return 'R' + v; } } } }
+        }
+      });
+    }
+
+    if (id === 's4') {
+      charts.radar = new Chart(document.getElementById('radarChart'), {
+        type: 'radar',
+        data: {
+          labels: ['GRC', 'Security', 'Infrastructure', 'DR & Resilience', 'IAM', 'Cloud Gov.', 'Vendor Mgmt'],
+          datasets: [
+            { label: 'AFT SA', data: [3.0,3.5,3.5,3.0,3.0,3.5,2.5], borderColor: '#1a4a8a', backgroundColor: 'rgba(26,74,138,0.08)', pointBackgroundColor: '#1a4a8a', borderWidth: 2 },
+            { label: 'AFT WA', data: [1.5,2.0,2.5,1.5,2.0,2.5,2.0], borderColor: '#b5391c', backgroundColor: 'rgba(181,57,28,0.08)', pointBackgroundColor: '#b5391c', borderWidth: 2 },
+            { label: 'AFT EA', data: [1.5,2.0,2.5,1.5,2.0,2.0,2.0], borderColor: '#1a6640', backgroundColor: 'rgba(26,102,64,0.06)', pointBackgroundColor: '#1a6640', borderWidth: 2 },
+            { label: 'AFT SA-N', data: [2.0,2.5,3.0,2.0,2.5,2.5,2.0], borderColor: '#8a4f00', backgroundColor: 'rgba(138,79,0,0.06)', pointBackgroundColor: '#8a4f00', borderWidth: 2 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { r: { min: 0, max: 5, ticks: { stepSize: 1, font: { size: 9 } }, grid: { color: '#e2dfd7' }, pointLabels: { font: { size: 10 } } } }
+        }
+      });
+    }
+
+    if (id === 's5') {
+      charts.mfa = new Chart(document.getElementById('mfaChart'), {
+        type: 'doughnut',
+        data: { labels: ['MFA Active', 'MFA Gap'], datasets: [{ data: [58, 42], backgroundColor: ['#27ae60','#c0392b'], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false } } }
+      });
+    }
+
+    if (id === 's9') {
+      charts.ri = new Chart(document.getElementById('riChart'), {
+        type: 'doughnut',
+        data: { labels: ['PAYG (current)', 'Reserved Instances'], datasets: [{ data: [85, 15], backgroundColor: ['#c0392b','#27ae60'], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { display: false } } }
+      });
+    }
+
+    if (id === 's13') {
+      charts.runChange = new Chart(document.getElementById('runChangeChart'), {
+        type: 'doughnut',
+        data: { labels: ['Run the Business (68%)', 'Change the Business (32%)'], datasets: [{ data: [68, 32], backgroundColor: ['#1a4a8a','#27ae60'], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%',
+          plugins: { legend: { display: true, position: 'bottom', labels: { font: { size: 10 }, boxWidth: 10, padding: 8 } } }
+        }
+      });
+      charts.capex = new Chart(document.getElementById('capexChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Cloud', 'Licensing', 'Security', 'Hardware', 'Network', 'People'],
+          datasets: [
+            { label: 'CapEx', data: [200, 0, 150, 820, 0, 0], backgroundColor: '#1a4a8a', borderWidth: 0 },
+            { label: 'OpEx', data: [4300, 1800, 1050, 380, 1200, 1080], backgroundColor: '#b5391c', borderWidth: 0 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: true, position: 'top', labels: { font: { size: 10 }, boxWidth: 10, padding: 8 } } },
+          scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, grid: { color: '#f0ede6' }, ticks: { callback: function(v){ return 'R' + (v/1000).toFixed(0) + 'K'; } } } }
+        }
+      });
+    }
+
+    if (id === 's16') {
+      charts.aging = new Chart(document.getElementById('agingChart'), {
+        type: 'bar',
+        data: {
+          labels: ['AF-001', 'AF-002', 'AF-003', 'AF-004', 'AF-005', 'AF-007', 'AF-008', 'AF-009'],
+          datasets: [{ label: 'Age (months)', data: [14, 14, 6, 10, 5, 2, 4, 3], backgroundColor: ['#c0392b','#c0392b','#e67e22','#e67e22','#e67e22','#27ae60','#e67e22','#27ae60'], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(ctx){ return ctx.raw + ' months open'; } } } },
+          scales: { x: { grid: { display: false }, ticks: { font: { size: 9 } } }, y: { grid: { color: '#f0ede6' }, title: { display: true, text: 'Months open', font: { size: 9 } }, beginAtZero: true } }
+        }
+      });
+      charts.kri = new Chart(document.getElementById('kriChart'), {
+        type: 'line',
+        data: {
+          labels: ['Q3 FY24', 'Q4 FY24', 'Q1 FY25', 'Q2 FY25'],
+          datasets: [
+            { label: 'Critical vulns (÷10)', data: [41, 38, 35, 32], borderColor: '#c0392b', backgroundColor: 'rgba(192,57,43,0.08)', borderWidth: 2, pointRadius: 4, pointBackgroundColor: '#c0392b', tension: 0.3, fill: true },
+            { label: 'MFA coverage %', data: [42, 46, 51, 58], borderColor: '#27ae60', backgroundColor: 'rgba(39,174,96,0.08)', borderWidth: 2, pointRadius: 4, pointBackgroundColor: '#27ae60', tension: 0.3, fill: true },
+            { label: 'DR test success %', data: [20, 20, 25, 40], borderColor: '#1a4a8a', backgroundColor: 'rgba(26,74,138,0.08)', borderWidth: 2, pointRadius: 4, pointBackgroundColor: '#1a4a8a', tension: 0.3, fill: true }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { grid: { display: false } }, y: { grid: { color: '#f0ede6' }, min: 0, max: 100, ticks: { callback: function(v){ return v + '%'; } } } }
+        }
+      });
+    }
+  }
+
+  // Auto-init s0 charts (none needed) and trigger s0 on load
+  document.addEventListener('DOMContentLoaded', function(){
+    // s0 is already active, no charts on s0
+  });
+})();
+</script>
+</body>
+</html>
